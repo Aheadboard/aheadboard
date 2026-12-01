@@ -1,0 +1,26 @@
+AheadBoard – Website-Paket
+==========================
+
+LOKALE VORSCHAU (Windows)
+1. ZIP-Datei mit Rechtsklick > "Alle extrahieren..." entpacken.
+   Wichtig: Nicht per Doppelklick IN das ZIP hineinklicken und dort index.html öffnen.
+   Windows entpackt dann nur diese eine Datei in einen Temp-Ordner, alle anderen
+   Dateien (englische Version, Impressum, Bilder) fehlen.
+2. Im entpackten Ordner "aheadboard" die Datei index.html öffnen.
+3. Sprachwechsel DE/EN, Impressum, Datenschutz und Menü funktionieren dann auch lokal.
+
+VERÖFFENTLICHUNG
+- Den INHALT des Ordners "aheadboard" (inkl. Unterordner "en" und der Datei ".htaccess")
+  in das Hauptverzeichnis des Webspaces von aheadboard.com hochladen.
+- .htaccess wirkt nur bei Apache-Hostern (z. B. IONOS, Strato, All-Inkl).
+- Danach: Google Search Console und Bing Webmaster Tools einrichten, sitemap.xml einreichen.
+
+DATEIEN
+index.html            Startseite Deutsch
+en/index.html         Startseite Englisch
+impressum.html        Impressum (Platzhalter: Telefonnummer)
+datenschutz.html      Datenschutzerklärung (Platzhalter: Hoster, Speicherdauer, Mail-Anbieter, Datum)
+404.html              Fehlerseite
+robots.txt, sitemap.xml, llms.txt   Suchmaschinen und KI-Systeme
+og-image*.png         Vorschaubilder für LinkedIn & Co.
+favicon*, apple-touch-icon.png, logo-*   Logo und Icons

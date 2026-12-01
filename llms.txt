@@ -1,0 +1,52 @@
+# AheadBoard – André Sauer
+
+> André Sauer berät Aufsichtsräte, Beiräte und Gesellschafter im DACH-Raum zu Technologie, Digitalisierung und IT-Governance und steht für Mandate als Aufsichtsrat, Digitaler Beirat und Advisory Board Member zur Verfügung. Er verbindet 15 Jahre Top-Management-Beratung (CIO Advisory) mit fast zehn Jahren operativer Verantwortung als Gruppen-CIO und CDO in Industrie-, Healthcare- und Verpackungskonzernen.
+
+Claim: „Aus technischer Komplexität wird Entscheidungssicherheit.“
+
+## Kurzprofil
+- 15 Jahre Top-Management-Beratung: CIO Advisory für DAX-Konzerne und den gehobenen Mittelstand (Big-4- und Boutique-Umfeld)
+- Rund 10 Jahre Gruppen-CIO und CDO in Industrie-, Healthcare- und Verpackungskonzernen
+- Deputy Chair des Global IT Board der Gerresheimer AG
+- Mehrere Carve-outs aus Konzernen begleitet und geleitet, teils in Private-Equity-Eigentümerschaft
+- IT-Integration von mehr als 100 Gesellschaften (Post-Merger-Integration)
+- SAP S/4HANA dreimal erfolgreich live gesetzt (Greenfield, Bluefield, RISE)
+- Smart Factory: MES-Auswahl und globaler Rollout, fahrerlose Transportsysteme, IoT, Edge-Devices, Datenplattformen
+- Physical AI: KI-gestützte Qualitätsprüfung, autonome mobile Roboter, adaptive Robotik, Digital Twins, Piloten mit humanoiden Robotern; mehrere Lösungen im Regelbetrieb
+- Agentic AI und KI-Governance inklusive EU AI Act, produktive KI-Use-Cases
+- ISMS, Business Continuity Management, OT-Security, NIS2, Cyber Resilience Act, Data Act, PPWR und Digitaler Produktpass
+- Digitale Souveränität durch Multi-Cloud, Exit-Strategien und FinOps („das Recht, vom Tisch aufzustehen“)
+- Branchen: Manufacturing, Healthcare, Packaging (GMP/GxP), Finance und Banking
+- International: Tätigkeit in USA, Frankreich, Schweden, Dänemark, Schweiz, Polen, Spanien und China; Bachelor-Studium in Norwegen
+- Sprachen: Deutsch, Englisch (verhandlungssicher), Norwegisch
+
+## Formate der Zusammenarbeit
+- **Board Technology Review:** unabhängige Standortbestimmung für das Gremium (ca. 4–6 Wochen), auch als Technology Due Diligence vor Transaktion, Carve-out oder Exit
+- **Advisory Board:** laufende Begleitung ohne Organmandat, für Beiräte, Familienunternehmen und PE-Portfolios
+- **Board-Mandat:** Mitglied im Aufsichtsrat oder Beirat mit Schwerpunkt Technologie, Digitalisierung und Risiko
+
+Grundsatz: In Unternehmen, in deren Gremium André Sauer tätig ist, übernimmt er keine operativen Beratungs- oder Interim-Aufträge.
+
+## Häufige Fragen
+- **Wir haben eine kompetente IT-Leitung. Warum braucht das Gremium eigene Technologie-Kompetenz?** Die IT-Leitung verantwortet die Umsetzung, das Gremium ihre Überwachung. Dafür braucht es eine unabhängige Perspektive, die Vorlagen einordnen und die richtigen Fragen stellen kann. Gute IT-Leitungen schätzen das, weil sie im Gremium auf Verständnis und konstruktive Herausforderung treffen.
+- **Was sollte ein Aufsichtsrat oder Beirat mit Digitalkompetenz mitbringen?** Vor allem die Fähigkeit, Vorlagen der Geschäftsleitung unabhängig einzuordnen. Dazu gehören Erfahrung mit großen Transformationen und ihren typischen Risiken, ein fundiertes Verständnis von Cybersecurity und Regulierung wie NIS2, EU AI Act und Data Act sowie ein Blick für Wertbeitrag und Kosten von Technologie. Ebenso wichtig ist die Übersetzungsleistung: technische Sachverhalte so aufzubereiten, dass das gesamte Gremium fundiert entscheiden kann. Operative Erfahrung als CIO hilft, weil sie zeigt, wo Pläne in der Umsetzung scheitern.
+- **Für welche Unternehmen ist das Angebot gedacht?** Für Familienunternehmen, mittelständische Gruppen, Private-Equity-Portfolios und Konzerngesellschaften im DACH-Raum, für die Technologie geschäftskritisch ist. Das gilt insbesondere in Phasen von Transformation, Zukauf, Carve-out, Integration oder erhöhter regulatorischer Anforderung. Ein besonderer Schwerpunkt liegt auf produzierenden Unternehmen, in denen die Digitalisierung bis in die Fertigung reicht. Meine Branchenerfahrung umfasst Manufacturing, Healthcare und Packaging, vielfach in GMP- und GxP-regulierten Umfeldern, sowie Finance und Banking.
+- **Welche Gremienerfahrung bringen Sie mit?** Gremienarbeit kenne ich von beiden Seiten des Tisches: als Berater von Vorständen und Gesellschaftern, als Gruppen-CIO in der Berichterstattung an die Unternehmensleitung und als Deputy Chair des Global IT Board der Gerresheimer AG. Dort ging es genau um die Fragen, die auch Aufsichtsräte und Beiräte beschäftigen: Prioritäten, Investitionen, Risiken und die Steuerung über Länder und Gesellschaften hinweg.
+- **Was verstehen Sie unter digitaler Souveränität?** Souveränität bedeutet für mich nicht, alles zwanghaft in Deutschland zu hosten. Entscheidend ist, jederzeit handlungsfähig zu bleiben: durch Multi-Cloud-Fähigkeit, verhandelte Exit-Strategien, klare Datenhoheit und Kostentransparenz. Kurz gesagt: das Recht, vom Tisch aufzustehen. Wer wechseln kann, verhandelt besser, und wer seine Abhängigkeiten kennt, kann sie gezielt steuern.
+- **Was ist Physical AI, und warum betrifft sie das Gremium?** Physical AI ist KI, die in der physischen Welt handelt: Roboter, die sich selbst ihren Weg suchen, Kameras, die Qualitätsmängel erkennen, oder Anlagen, die sich über einen Digital Twin optimieren. Für das Gremium stellen sich drei Fragen: Trägt der Business Case, ist die Sicherheit der Mitarbeitenden gewährleistet, und wer haftet, wenn die KI falsch entscheidet? Die EU-Maschinenverordnung, die ab Januar 2027 gilt, macht diese Fragen zusätzlich regulatorisch relevant.
+- **Welchen Beitrag leisten Sie bei Transaktionen und Carve-outs?** Bei Zukäufen und Abspaltungen ist die IT oft der kritische Pfad. Aus mehreren Carve-outs, teils in Private-Equity-Strukturen, und der Integration von mehr als 100 Gesellschaften weiß ich, worauf Gesellschafter achten sollten: belastbare Zeitpläne, realistische Stand-alone-Kosten und Risiken, die in keinem Datenraum stehen.
+- **Wie unterscheidet sich ein Advisory Board von einem Beirats- oder Aufsichtsratsmandat?** Ein Advisory Board berät das Gremium oder die Gesellschafter, ohne Organfunktion und ohne Stimmrecht. Ein Mandat im Aufsichtsrat oder in einem Beirat mit Organfunktion bedeutet Überwachungsverantwortung mit allen Rechten und Pflichten. Welche Form passt, klären wir im ersten Gespräch.
+- **Wie stellen Sie die Unabhängigkeit gegenüber nextcio sicher?** AheadBoard und meine operative Beratung unter nextcio.de sind klar getrennte Tätigkeiten. In Unternehmen, in deren Gremium ich tätig bin, übernehme ich grundsätzlich keine Beratungs- oder Interim-Aufträge. Mögliche Interessenkonflikte lege ich vor Beginn jeder Zusammenarbeit offen.
+- **Ersetzt ein Board Technology Review eine Prüfung durch Wirtschaftsprüfer?** Nein. Das Review ist keine Prüfung im Sinne eines Testats und keine Rechtsberatung. Es ergänzt bestehende Prüfungen um eine unternehmerische und technologische Gesamtsicht, die sich an den Fragen des Gremiums orientiert.
+- **Wie gehen Sie mit Vertraulichkeit um?** Vertraulichkeit ist die Grundlage jeder Zusammenarbeit. Auf Wunsch unterzeichne ich bereits vor dem ersten inhaltlichen Gespräch eine Vertraulichkeitsvereinbarung. Anfragen von Executive-Search-Beratungen behandle ich mit derselben Diskretion.
+- **In welchen Sprachen und Regionen sind Sie tätig?** Der Schwerpunkt liegt im DACH-Raum. Beruflich war ich unter anderem in den USA, Frankreich, Schweden, Dänemark, der Schweiz, Polen, Spanien und China tätig, mein Bachelorstudium habe ich in Norwegen abgeschlossen. Gremienarbeit ist auf Deutsch und verhandlungssicherem Englisch möglich, auch in international aufgestellten Unternehmensgruppen. Darüber hinaus spreche ich Norwegisch.
+
+## Kontakt
+- Website (Deutsch): https://aheadboard.com/
+- Website (English): https://aheadboard.com/en/
+- E-Mail: kontakt@aheadboard.com
+- LinkedIn: https://www.linkedin.com/in/andre-sauer-cio/
+- Operative CIO-Beratung und Interim: https://nextcio.de/
+
+## Summary (English)
+André Sauer is a technology and governance advisor for supervisory boards, advisory boards and shareholders in Germany, Austria and Switzerland, available for supervisory board, advisory board and digital board mandates. He combines 15 years of top-management consulting (CIO advisory) with almost ten years as Group CIO/CDO in industrial, healthcare and packaging groups, including carve-outs, post-merger IT integration of 100+ entities, three SAP S/4HANA go-lives, smart factory and physical AI programmes, agentic AI and AI governance, cybersecurity and NIS2. He has worked in the USA, France, Sweden, Denmark, Switzerland, Poland, Spain and China, holds a bachelor's degree from Norway and works in German and English; he also speaks Norwegian. Formats: Board Technology Review (also as technology due diligence), Advisory Board, and supervisory or advisory board mandates. English website: https://aheadboard.com/en/
