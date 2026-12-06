@@ -581,7 +581,5 @@ footer a{text-decoration:none}footer a:hover{color:var(--ivory)}
   document.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('details').forEach(o=>{if(o!==d)o.open=false})}));
 })();
 </script>
-<script>if(location.protocol==='file:')document.querySelectorAll('a[href]').forEach(a=>{const h=a.getAttribute('href');if(!/^(https?:|mailto:|#)/.test(h)&&h.endsWith('/'))a.setAttribute('href',h+'index.html')})</script>
-<script>if(location.protocol==='file:'&&/\.zip/i.test(decodeURIComponent(location.href))){const b=document.createElement('div');b.setAttribute('role','alert');b.textContent='Hinweis: Diese Seite wurde direkt aus dem ZIP-Archiv geöffnet. Bitte das ZIP zuerst entpacken (Rechtsklick › Alle extrahieren), sonst funktionieren Sprachwechsel, Impressum und Bilder nicht.';b.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:999;background:#B08D57;color:#0B1F33;font:600 14px/1.5 Inter,Arial,sans-serif;padding:14px 22px;text-align:center';document.body.appendChild(b)}</script>
 </body>
 </html>
