@@ -1,0 +1,60 @@
+# .htaccess für Apache-Hosting – abgestimmt auf netcup Webhosting (Plesk).
+#
+# WICHTIG: Der HTTPS-Redirect unten setzt voraus, dass für aheadboard.com,
+# www.aheadboard.com, aheadboard.de und www.aheadboard.de ein gültiges
+# Let's-Encrypt-Zertifikat in Plesk ausgestellt ist. Ohne Zertifikat leitet
+# die Seite jeden Besucher auf einen toten Port 443 – also erst Zertifikat,
+# dann diese Datei hochladen. Zum Notfall-Abschalten: die drei Zeilen im
+# Block "HTTP -> HTTPS" mit # auskommentieren.
+
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# HTTP -> HTTPS
+# Plesk stellt nginx als Reverse Proxy vor Apache. Dabei ist %{HTTPS} innerhalb
+# von Apache oft "off", obwohl der Besucher per HTTPS verbunden ist. Ohne die
+# zweite Bedingung entsteht daraus eine Endlos-Weiterleitung (ERR_TOO_MANY_REDIRECTS).
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteRule ^(.*)$ https://aheadboard.com/$1 [R=301,L]
+
+# aheadboard.de, www.aheadboard.de und www.aheadboard.com -> https://aheadboard.com (301)
+# Voraussetzung: Die Domains zeigen auf denselben Webspace (in Plesk als Domain-Alias).
+RewriteCond %{HTTP_HOST} ^(www\.)?aheadboard\.de$ [NC,OR]
+RewriteCond %{HTTP_HOST} ^www\.aheadboard\.com$ [NC]
+RewriteRule ^(.*)$ https://aheadboard.com/$1 [R=301,L]
+
+# /index.html -> /  und  /en/index.html -> /en/
+RewriteCond %{THE_REQUEST} \s/(.*/)?index\.html[\s?] [NC]
+RewriteRule ^(.*/)?index\.html$ https://aheadboard.com/$1 [R=301,L]
+
+# Deploy-Statusdatei der GitHub Action nicht ausliefern
+RewriteRule ^\.ftp-deploy-sync-state\.json$ - [F,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+Header always set Strict-Transport-Security "max-age=31536000"
+Header always set X-Content-Type-Options "nosniff"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set X-Frame-Options "SAMEORIGIN"
+Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/xml application/javascript image/svg+xml
+</IfModule>
+
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType text/html "access plus 0 seconds"
+ExpiresByType image/png "access plus 1 month"
+ExpiresByType image/svg+xml "access plus 1 month"
+ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+# Deploy-Statusdatei und Versionskontrolle nicht ausliefern
+<FilesMatch "^\.(ftp-deploy-sync-state\.json|git.*)$">
+  Require all denied
+</FilesMatch>

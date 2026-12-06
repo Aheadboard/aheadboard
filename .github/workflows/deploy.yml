@@ -1,0 +1,94 @@
+name: Deploy to netcup
+
+# Jeder Push auf main lädt die Seite per FTPS auf den netcup-Webspace.
+# Manuell startbar über Actions -> Deploy to netcup -> Run workflow.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Nie zwei Deployments gleichzeitig: ein halb hochgeladener Stand wäre live.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Upload auf Webspace
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repo auschecken
+        uses: actions/checkout@v4
+
+      # Solange die FTP-Secrets fehlen, wird nicht deployt - der Lauf bleibt
+      # aber grün, statt mit einem irritierenden Fehler abzubrechen.
+      - name: Zugangsdaten vorhanden?
+        id: cfg
+        run: |
+          if [ -n "${{ secrets.FTP_SERVER }}" ] && [ -n "${{ secrets.FTP_USERNAME }}" ] && [ -n "${{ secrets.FTP_PASSWORD }}" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Deployment übersprungen::FTP_SERVER, FTP_USERNAME oder FTP_PASSWORD fehlen. Schritte 5 und 6 in DEPLOY.md."
+          fi
+
+      - name: Per FTPS hochladen
+        if: steps.cfg.outputs.ready == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          # Zielverzeichnis auf dem Webspace. Bei netcup/Plesk ist das in der
+          # Regel httpdocs/. Ist der FTP-Benutzer direkt auf das Webverzeichnis
+          # beschränkt, stattdessen die Repo-Variable FTP_SERVER_DIR auf ./ setzen.
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'httpdocs/' }}
+          # Nur geänderte Dateien übertragen (Status liegt auf dem Server).
+          # dangerous-clean-slate bleibt aus: löscht sonst alles vor dem Upload.
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            **/.DS_Store
+            **/node_modules/**
+            LIES-MICH.txt
+            DEPLOY.md
+            README.md
+
+      - name: Live-Prüfung
+        if: steps.cfg.outputs.ready == 'true'
+        run: |
+          set -e
+          fail=0
+          check() {
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$1" || echo 000)
+            if [ "$code" = "$2" ]; then
+              echo "ok   $1 -> $code"
+            else
+              echo "FEHL $1 -> $code (erwartet $2)"; fail=1
+            fi
+          }
+          check https://aheadboard.com/ 200
+          check https://aheadboard.com/en/ 200
+          check https://aheadboard.com/impressum.html 200
+          check https://aheadboard.com/datenschutz.html 200
+          check https://aheadboard.com/robots.txt 200
+          check https://aheadboard.com/sitemap.xml 200
+          check https://aheadboard.com/gibtesnicht 404
+
+          echo "--- .htaccess aktiv? (Security-Header müssen gesetzt sein) ---"
+          hdr=$(curl -sSI --max-time 20 https://aheadboard.com/ || true)
+          echo "$hdr" | grep -qi 'x-content-type-options' \
+            && echo "ok   .htaccess greift" \
+            || { echo "FEHL Security-Header fehlen - .htaccess wurde nicht übernommen"; fail=1; }
+
+          echo "--- HTTP leitet auf HTTPS um? ---"
+          loc=$(curl -sSI --max-time 20 http://aheadboard.com/ | tr -d '\r' | awk '/^[Ll]ocation:/{print $2}')
+          case "$loc" in
+            https://*) echo "ok   HTTP -> $loc" ;;
+            *) echo "WARN kein HTTPS-Redirect (Location: '${loc:-keine}')" ;;
+          esac
+
+          exit $fail

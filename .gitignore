@@ -1,0 +1,13 @@
+# macOS
+.DS_Store
+._*
+
+# Deploy-Status der GitHub Action (liegt auf dem Server, nicht im Repo)
+.ftp-deploy-sync-state.json
+
+# Editor
+.vscode/
+.idea/
+
+# WICHTIG: .htaccess ist bewusst NICHT ignoriert.
+# Sie trägt HTTPS-Redirect, Security-Header und die 404-Seite.
