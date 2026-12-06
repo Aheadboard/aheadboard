@@ -13,6 +13,8 @@ Geprüft am 6. Dezember 2026:
 | Prüfung | Ergebnis |
 |---|---|
 | `aheadboard.com` DNS | zeigt auf `46.38.243.234` – netcup **Domainparking**, nicht auf das Webhosting |
+| Plesk-Vhost | **existiert bereits** und ist korrekt konfiguriert |
+| DNS-Zone | enthält **genau einen** Eintrag: `@ A 46.38.243.234` – kein www, kein MX, kein AAAA |
 | `aheadboard.de` DNS | zeigt auf dieselbe Parking-IP |
 | `www.aheadboard.com` | **kein DNS-Record** – löst nicht auf |
 | HTTPS (Port 443) | **geschlossen**, kein Zertifikat |
@@ -24,30 +26,32 @@ zugeordnet**. Das sind die Schritte unten.
 
 ---
 
-## Schritt 1 – Domain dem Webhosting zuordnen (netcup CCP)
+## Zugangsdaten und Zielwerte
 
-1. [Customer Control Panel](https://www.customercontrolpanel.de) → *Produkte* →
-   das Webhosting-Paket wählen.
-2. *Domains* → **Domain hinzufügen** → `aheadboard.com`.
-   Damit wird der A-Record auf die Webhosting-IP umgestellt und in Plesk ein
-   Vhost angelegt.
-3. Dasselbe für `aheadboard.de` – dort als **Domain-Alias** auf `aheadboard.com`
-   anlegen, nicht als eigene Domain. Nur dann greift die 301-Weiterleitung
-   aus der `.htaccess`.
-4. DNS-Propagation abwarten (bei netcup meist wenige Minuten, maximal einige
-   Stunden).
+Dieses Repository ist öffentlich, deshalb stehen hier keine Konto-, Login-
+oder Serverdaten. Alle benötigten Werte stehen im netcup CCP unter
+*Produkte* → Webhosting-Paket → *Overview*:
 
-## Schritt 2 – www-Record anlegen
+- URL und Loginname des Plesk-Panels (Web und Mail)
+- Webserver-Hostname sowie IPv4- und IPv6-Adresse
+- Mailserver-Hostname
+- Document root der Domain
 
-`www.aheadboard.com` löst derzeit nicht auf. In Plesk (oder im CCP unter
-*DNS*) einen Eintrag anlegen:
+## Schritt 1 und 2 – DNS-Zone auf das Webhosting umstellen
 
-```
-www   CNAME   aheadboard.com.
-```
+Die Domain ist dem Paket abrechnungsseitig bereits zugeordnet und der
+Plesk-Vhost existiert. Was fehlt, ist allein die DNS-Zone: sie steht noch
+auf dem Preset *Domainparker*.
 
-Gleiches für `www.aheadboard.de`. Die `.htaccess` leitet `www` dann per 301
-auf die Hauptdomain um.
+CCP → *Domains* → `aheadboard.com` → Reiter **CloudDNS** → unter *Zone
+entries* im Feld **Select record-preset** den Eintrag des
+Webhosting-Pakets wählen (nicht *Domainparker*) → **Apply record-preset** →
+**Apply changes**.
+
+Das ersetzt `@ A 46.38.243.234` durch die Records des Webhostings (A, AAAA,
+www, MX, SPF). Dasselbe für `aheadboard.de`.
+
+Rückgängig: dasselbe Feld, Preset *Domainparker*.
 
 ## Schritt 3 – Let's Encrypt ausstellen
 
@@ -82,7 +86,7 @@ Haupt-Account verwenden:
 Plesk → *FTP-Zugang* → **FTP-Zugang hinzufügen**
 - Name: z. B. `gh-deploy`
 - Passwort: generieren, lang und zufällig
-- Basisverzeichnis: `/httpdocs`
+- Basisverzeichnis: der Document root der Domain (siehe CCP → Overview)
 
 ## Schritt 6 – GitHub Secrets setzen
 
@@ -90,7 +94,7 @@ Repo → *Settings* → *Secrets and variables* → *Actions* → **New reposito
 
 | Secret | Wert |
 |---|---|
-| `FTP_SERVER` | FTP-Hostname aus Plesk, z. B. `aheadboard.com` oder `hostingXXXX.aYYY.netcup.net` |
+| `FTP_SERVER` | FTP-Hostname aus Plesk |
 | `FTP_USERNAME` | der FTP-Benutzer aus Schritt 5 |
 | `FTP_PASSWORD` | dessen Passwort |
 

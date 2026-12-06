@@ -40,10 +40,11 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftps
-          # Zielverzeichnis auf dem Webspace. Bei netcup/Plesk ist das in der
-          # Regel httpdocs/. Ist der FTP-Benutzer direkt auf das Webverzeichnis
-          # beschränkt, stattdessen die Repo-Variable FTP_SERVER_DIR auf ./ setzen.
-          server-dir: ${{ vars.FTP_SERVER_DIR || 'httpdocs/' }}
+          # Document root dieser Installation ist /aheadboard.com/httpdocs.
+          # Der Deploy-FTP-Benutzer wird genau darauf beschränkt, deshalb ./ .
+          # Hat der Benutzer ein höher liegendes Basisverzeichnis, die
+          # Repo-Variable FTP_SERVER_DIR auf aheadboard.com/httpdocs/ setzen.
+          server-dir: ${{ vars.FTP_SERVER_DIR || './' }}
           # Nur geänderte Dateien übertragen (Status liegt auf dem Server).
           # dangerous-clean-slate bleibt aus: löscht sonst alles vor dem Upload.
           dangerous-clean-slate: false
