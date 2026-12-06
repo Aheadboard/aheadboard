@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Repo auschecken
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       # Solange die FTP-Secrets fehlen, wird nicht deployt - der Lauf bleibt
       # aber grün, statt mit einem irritierenden Fehler abzubrechen.
