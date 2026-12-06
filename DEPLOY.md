@@ -1,111 +1,64 @@
-# aheadboard.com – Deployment
+# aheadboard.com – Betrieb und Deployment
 
-Statische Website, gehostet auf netcup Webhosting (Plesk). Deployment erfolgt
-automatisch: jeder Push auf `main` lädt die Seite per FTPS hoch
+Statische Website auf netcup Webhosting (Plesk). Jeder Push auf `main` lädt die
+Seite per FTPS hoch und prüft sie anschließend live
 (`.github/workflows/deploy.yml`).
 
----
-
-## Stand vor dem ersten Livegang
-
-Geprüft am 6. Dezember 2026:
-
-| Prüfung | Ergebnis |
-|---|---|
-| `aheadboard.com` DNS | zeigt auf `46.38.243.234` – netcup **Domainparking**, nicht auf das Webhosting |
-| Plesk-Vhost | **existiert bereits** und ist korrekt konfiguriert |
-| DNS-Zone | enthält **genau einen** Eintrag: `@ A 46.38.243.234` – kein www, kein MX, kein AAAA |
-| `aheadboard.de` DNS | zeigt auf dieselbe Parking-IP |
-| `www.aheadboard.com` | **kein DNS-Record** – löst nicht auf |
-| HTTPS (Port 443) | **geschlossen**, kein Zertifikat |
-| MX-Record | **keiner** – `kontakt@aheadboard.com` empfängt keine Mail |
-| Nameserver | netcup (`netcup.firstns.cc` usw.) – korrekt |
-
-Die Domain ist also bei netcup registriert, aber noch **keinem Webhosting-Paket
-zugeordnet**. Das sind die Schritte unten.
+Livegang: 6. Dezember 2026.
 
 ---
 
-## Zugangsdaten und Zielwerte
+## Wie der Betrieb aussieht
 
-Dieses Repository ist öffentlich, deshalb stehen hier keine Konto-, Login-
-oder Serverdaten. Alle benötigten Werte stehen im netcup CCP unter
-*Produkte* → Webhosting-Paket → *Overview*:
-
-- URL und Loginname des Plesk-Panels (Web und Mail)
-- Webserver-Hostname sowie IPv4- und IPv6-Adresse
-- Mailserver-Hostname
-- Document root der Domain
-
-## Schritt 1 und 2 – DNS-Zone auf das Webhosting umstellen
-
-Die Domain ist dem Paket abrechnungsseitig bereits zugeordnet und der
-Plesk-Vhost existiert. Was fehlt, ist allein die DNS-Zone: sie steht noch
-auf dem Preset *Domainparker*.
-
-CCP → *Domains* → `aheadboard.com` → Reiter **CloudDNS** → unter *Zone
-entries* im Feld **Select record-preset** den Eintrag des
-Webhosting-Pakets wählen (nicht *Domainparker*) → **Apply record-preset** →
-**Apply changes**.
-
-Das ersetzt `@ A 46.38.243.234` durch die Records des Webhostings (A, AAAA,
-www, MX, SPF). Dasselbe für `aheadboard.de`.
-
-Rückgängig: dasselbe Feld, Preset *Domainparker*.
-
-## Schritt 3 – Let's Encrypt ausstellen
-
-> **Reihenfolge beachten.** Die `.htaccess` erzwingt HTTPS. Ohne Zertifikat
-> landet jeder Besucher auf einem toten Port 443. Also Zertifikat **vor**
-> dem ersten Deployment.
-
-Plesk → *SSL/TLS-Zertifikate* → **Let's Encrypt** → ausstellen für:
-
-- [x] `aheadboard.com`
-- [x] `www.aheadboard.com`
-- [x] `aheadboard.de`
-- [x] `www.aheadboard.de`
-
-Danach *Hosting-Einstellungen* → **Permanente SEO-safe 301-Weiterleitung von
-HTTP zu HTTPS** aktivieren.
-
-## Schritt 4 – Mailbox anlegen
-
-`kontakt@aheadboard.com` ist der einzige Call-to-Action der Website und
-empfängt derzeit nichts. Plesk → *E-Mail* → **E-Mail-Adresse erstellen** →
-`kontakt`. Der MX-Record wird dabei automatisch gesetzt.
-
-Prüfen: `dig +short aheadboard.com MX` muss einen Eintrag liefern. Danach
-eine Testmail von einer externen Adresse senden.
-
-## Schritt 5 – FTP-Benutzer für das Deployment
-
-Einen **eigenen** FTP-Zugang nur für das Deployment anlegen, nicht den
-Haupt-Account verwenden:
-
-Plesk → *FTP-Zugang* → **FTP-Zugang hinzufügen**
-- Name: z. B. `gh-deploy`
-- Passwort: generieren, lang und zufällig
-- Basisverzeichnis: der Document root der Domain (siehe CCP → Overview)
-
-## Schritt 6 – GitHub Secrets setzen
-
-Repo → *Settings* → *Secrets and variables* → *Actions* → **New repository secret**:
-
-| Secret | Wert |
+| | |
 |---|---|
-| `FTP_SERVER` | FTP-Hostname aus Plesk |
-| `FTP_USERNAME` | der FTP-Benutzer aus Schritt 5 |
-| `FTP_PASSWORD` | dessen Passwort |
+| Produktivseite | `https://aheadboard.com` (DE) und `/en/` (EN) |
+| `www.aheadboard.com` | 301 auf die Apex-Domain, per `.htaccess` |
+| `aheadboard.de`, `www.aheadboard.de` | eigene Domain mit Hosting-Typ *301 Moved Permanently* auf `https://aheadboard.com` – pfadtreu |
+| Zertifikate | Let's Encrypt, zwei Stück (`.com` + www, `.de` + www), automatische Erneuerung |
+| Deployment | GitHub Actions → FTPS, nur geänderte Dateien |
+| Kontaktadresse | `kontakt@aheadboard.com`, Postfach bei netcup |
+| Log-Rotation | täglich, 14 Dateien – passend zur Frist in der Datenschutzerklärung |
 
-Optional, falls der FTP-Benutzer direkt im Webverzeichnis landet (statt eine
-Ebene darüber): unter *Variables* die Variable `FTP_SERVER_DIR` auf `./`
-setzen. Standard ist `httpdocs/`.
+Alle konto- und serverspezifischen Werte stehen im netcup CCP unter
+*Produkte* → Webhosting-Paket → *Overview*. Dieses Repository ist öffentlich,
+deshalb stehen sie hier nicht.
 
-## Schritt 7 – Deployment auslösen
+---
+
+## Zertifikate erneuern oder neu ausstellen
+
+**Nicht über Plesk.** Die SSL-It!-Extension ist in diesem Paket direkt im
+Panel nicht erreichbar („Permission denied"), und das alte
+Let's-Encrypt-Modul verweist nur auf sie.
+
+Der Weg führt über das CCP, das eine gültige Session an die Extension
+übergibt:
+
+CCP → *Produkte* → Webhosting-Paket → unten **Select a domain** → Domain
+wählen → Kachel **Let's Encrypt**.
+
+Dort *Secure the domain name* und *Include a „www" subdomain* ankreuzen,
+Validierung über HTTP-01, dann *Get it free*. Wildcard wird nicht gebraucht
+und würde DNS-Validierung erfordern.
+
+> **Achtung bei `aheadboard.de`:** Ein Wechsel des Hosting-Typs entfernt das
+> Zertifikat der Domain. Nach jeder solchen Änderung das Zertifikat neu
+> ausstellen und von außen prüfen – der HTTP-Status allein verrät den Fehler
+> nicht, weil die Weiterleitung weiterhin 301 liefert.
+
+## Deployment
 
 Push auf `main`, oder in GitHub unter *Actions* → *Deploy to netcup* →
 **Run workflow**.
+
+Secrets im Repository (*Settings* → *Secrets and variables* → *Actions*):
+`FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`. Der FTP-Benutzer ist ein
+eigener Zugang nur fürs Deployment, dessen Basisverzeichnis direkt der
+Document root der Domain ist – deshalb `server-dir: ./`. Liegt das
+Basisverzeichnis höher, die Repo-Variable `FTP_SERVER_DIR` setzen.
+
+Fehlen die Secrets, überspringt der Workflow den Upload und bleibt grün.
 
 Der Workflow prüft nach dem Upload selbst, ob
 
@@ -116,14 +69,24 @@ Der Workflow prüft nach dem Upload selbst, ob
 
 Schlägt eine Prüfung fehl, wird der Job rot.
 
-## Schritt 8 – Nach dem Livegang
+> Plesks eigener Schalter *Redirect from http to https* (unter SSL It!) bleibt
+> bewusst aus. Würde nginx die Weiterleitung übernehmen, bestünde die
+> Live-Prüfung auch dann, wenn die `.htaccess` gar nicht angekommen wäre.
 
-- Plesk → *Logs* → **Log-Rotation auf 14 Tage** setzen. Die
-  Datenschutzerklärung nennt diese Frist; die Einstellung muss dazu passen.
-- [Google Search Console](https://search.google.com/search-console) und
-  [Bing Webmaster Tools](https://www.bing.com/webmasters) einrichten,
-  `sitemap.xml` einreichen.
-- `sitemap.xml`: `lastmod` bei inhaltlichen Änderungen mitpflegen.
+## Bei inhaltlichen Änderungen
+
+- `sitemap.xml`: `lastmod` mitpflegen.
+- Impressum und Datenschutzerklärung prüfen, wenn sich Hoster, Mailanbieter
+  oder eingebundene Dienste ändern. Die Datenschutzerklärung behauptet
+  derzeit: keine externen Schriften, keine Drittanbieter-Inhalte, Logfiles
+  nach 14 Tagen gelöscht. Wer eines davon ändert, muss den Text ändern.
+
+## Offen
+
+- PHP steht auf 7.4 und bekommt keine Sicherheitsupdates mehr. Für die reine
+  HTML-Seite folgenlos, aber unnötig.
+- Google Search Console und Bing Webmaster Tools einrichten, `sitemap.xml`
+  einreichen.
 
 ---
 
@@ -133,8 +96,12 @@ Schlägt eine Prüfung fehl, wird der Job rot.
 Plesk stellt nginx als Reverse Proxy vor Apache, dabei ist `%{HTTPS}` in Apache
 oft `off`. Die `.htaccess` prüft deshalb zusätzlich `X-Forwarded-Proto`. Tritt
 die Schleife dennoch auf: in Plesk die eigene HTTP→HTTPS-Weiterleitung
-deaktivieren (dann macht es nur die `.htaccess`), oder umgekehrt den
-`HTTP -> HTTPS`-Block in der `.htaccess` auskommentieren.
+deaktivieren, oder umgekehrt den `HTTP -> HTTPS`-Block in der `.htaccess`
+auskommentieren.
+
+**Zertifikatswarnung auf `aheadboard.de`**
+Das Zertifikat wurde beim Umstellen des Hosting-Typs entfernt. Neu ausstellen,
+siehe oben.
 
 **Seite weiß, aber Status 200**
 Alle Inhalte starten per CSS mit `opacity:0` und werden per IntersectionObserver
