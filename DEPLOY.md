@@ -103,9 +103,10 @@ auskommentieren.
 Das Zertifikat wurde beim Umstellen des Hosting-Typs entfernt. Neu ausstellen,
 siehe oben.
 
-**Seite weiß, aber Status 200**
-Alle Inhalte starten per CSS mit `opacity:0` und werden per IntersectionObserver
-eingeblendet. Wenn JavaScript blockiert ist, bleibt die Seite leer.
+**Darstellung ohne JavaScript**
+Die Einblend-Animation hängt an der Klasse `js`, die ein Inline-Skript im
+`<head>` setzt. Ohne JavaScript greift `.js .rv{opacity:0}` nicht, die Seite
+ist also vollständig lesbar. Eine weiße Seite hat eine andere Ursache.
 
 **`.htaccess` wird nicht übernommen**
 Prüfen, ob die Datei tatsächlich hochgeladen wurde (FTP-Clients verstecken
