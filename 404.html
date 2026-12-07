@@ -1,8 +1,26 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Seite nicht gefunden · AheadBoard</title><meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0B1F33;color:#F5F2EC;font-family:Inter,system-ui,-apple-system,"Segoe UI","Helvetica Neue",Arial,sans-serif;text-align:center;padding:24px}
-h1{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:clamp(34px,5vw,56px);margin:16px 0}p{color:rgba(245,242,236,.7)}
+<style>
+/* Schriften vom eigenen Server. Es geht keine Anfrage an Dritte, auch nicht an
+   Google Fonts; die Datenschutzerklaerung sagt das so zu. Je Familie eine
+   variable Datei: sie deckt alle genutzten Staerken ab und traegt die Achse
+   fuer optische Groessen, die Browser von sich aus auswerten. Damit wird
+   dieselbe Schrift in der 11-Pixel-Auszeichnung anders gezeichnet als in der
+   80-Pixel-Ueberschrift. Herkunft, Lizenz und Bauanleitung: fonts/README.md
+   Die Serifenschrift ist ein Zuschnitt von Source Serif 4 und heisst
+   umbenannt AheadBoard Serif, weil die SIL Open Font License den geschuetzten
+   Namen 'Source' fuer veraenderte Fassungen nicht zulaesst. */
+@font-face{font-family:Inter;src:url(/fonts/inter-var.woff2) format("woff2");font-weight:300 700;font-style:normal;font-display:swap}
+@font-face{font-family:"AheadBoard Serif";src:url(/fonts/aheadboard-serif-var.woff2) format("woff2");font-weight:400 600;font-style:normal;font-display:swap}
+@font-face{font-family:"AheadBoard Serif";src:url(/fonts/aheadboard-serif-var-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0B1F33;color:#F5F2EC;font-family:Inter,system-ui,-apple-system,"Segoe UI","Helvetica Neue",Arial,sans-serif;text-align:center;padding:24px}
+h1{font-family:"AheadBoard Serif","Source Serif 4",Georgia,serif;font-weight:600;font-size:clamp(34px,5vw,56px);margin:16px 0}p{color:rgba(245,242,236,.7)}
 a{display:inline-block;margin-top:24px;color:#0B1F33;background:#B08D57;padding:14px 22px;text-decoration:none;font-weight:600;font-size:14px}
-small{letter-spacing:.18em;text-transform:uppercase;color:#B08D57;font-size:12px;font-weight:600}</style></head>
+small{letter-spacing:.18em;text-transform:uppercase;color:#B08D57;font-size:12px;font-weight:600}/* Lange Komposita wie "Datenschutzerklaerung" sind breiter als die Spalte
+   eines 320px-Geraets und schoeben die Seite sonst seitlich auf. Die weichen
+   Trennstellen im Text greifen zuerst; break-word ist die Reissleine fuer
+   kuenftige Woerter ohne Trennstelle. */
+@media (max-width:440px){h1,h2,h3{overflow-wrap:break-word}}
+</style></head>
 <body><main><small>Fehler 404</small><h1>Diese Seite gibt es nicht.</h1><p>Vielleicht wurde sie verschoben. Auf der Startseite finden Sie alle Inhalte.</p><a href="/">Zur Startseite</a><p style="margin-top:28px;font-size:14px">Page not found. <a href="/en/" style="all:unset;cursor:pointer;color:#B08D57;text-decoration:underline">Go to the English homepage</a></p></main></body></html>

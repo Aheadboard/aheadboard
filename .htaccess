@@ -42,6 +42,13 @@ Header always set X-Frame-Options "SAMEORIGIN"
 Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
 </IfModule>
 
+# Ältere Apache-Installationen kennen die Endung nicht. Ohne diese Zeile
+# liefert der Server woff2 als application/octet-stream aus, und die
+# Expires-Regel weiter unten greift nicht.
+<IfModule mod_mime.c>
+AddType font/woff2 .woff2
+</IfModule>
+
 <IfModule mod_deflate.c>
 AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/xml application/javascript image/svg+xml
 </IfModule>

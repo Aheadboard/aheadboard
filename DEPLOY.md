@@ -77,14 +77,15 @@ Schlägt eine Prüfung fehl, wird der Job rot.
 
 - `sitemap.xml`: `lastmod` mitpflegen.
 - Impressum und Datenschutzerklärung prüfen, wenn sich Hoster, Mailanbieter
-  oder eingebundene Dienste ändern. Die Datenschutzerklärung behauptet
-  derzeit: keine externen Schriften, keine Drittanbieter-Inhalte, Logfiles
-  nach 14 Tagen gelöscht. Wer eines davon ändert, muss den Text ändern.
+  oder eingebundene Dienste ändern. Die Datenschutzerklärung sagt derzeit zu:
+  keine Drittanbieter-Inhalte, Schriften ausschließlich vom eigenen Server,
+  Logfiles nach 14 Tagen gelöscht. Wer eines davon ändert, muss den Text ändern.
+- Schriften: Herkunft, Lizenzlage und Bauanleitung stehen in `fonts/README.md`.
+  Die `@font-face`-Regeln liegen inline in allen fünf HTML-Dateien, eine
+  Änderung muss überall nachgezogen werden.
 
 ## Offen
 
-- PHP steht auf 7.4 und bekommt keine Sicherheitsupdates mehr. Für die reine
-  HTML-Seite folgenlos, aber unnötig.
 - Google Search Console und Bing Webmaster Tools einrichten, `sitemap.xml`
   einreichen.
 
