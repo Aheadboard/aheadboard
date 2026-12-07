@@ -305,6 +305,26 @@ footer a{text-decoration:none}footer a:hover{color:var(--ivory)}
 .nav-in{gap:28px}
 .sectors + .sectors{margin-top:0;border-top:0}
 @media (max-width:820px){.brand{margin-right:auto}.nav-in{gap:22px}}
+/* v7: Hero-Umbruch auf kleinen Bildschirmen
+   .hero ist ein Flex-Container, .hero-grid ein Grid. Beide geben ihren
+   Kindern min-width:auto, also mindestens die Breite des laengsten
+   unteilbaren Wortes. "Entscheidungssicherheit." zwang den gesamten Hero
+   auf 476px Breite; overflow:hidden schnitt Claim, Fliesstext, Buttons und
+   Kennzahlen rechts ab, ohne Scrollbalken. */
+.hero h1 .claim{hyphens:none;-webkit-hyphens:none}
+@media (max-width:1040px){
+  .hero>.wrap,.hero-grid,.hero-grid>*{min-width:0}
+  .hero h1{font-size:clamp(34px,9vw,64px);max-width:none}
+  .hero h1 em{display:block}
+  /* hyphens:manual nutzt nur die im Markup gesetzten weichen Trennstellen
+     (&shy;), nicht das Woerterbuch des Browsers. break-word bleibt als
+     letzte Reissleine, falls kuenftiger Text keine Trennstelle hat. */
+  .hero h1 .claim{hyphens:manual;-webkit-hyphens:manual;overflow-wrap:break-word}
+}
+/* Der Kontakt-Button der Kopfzeile ist ab 820px ausgeblendet. Ohne diesen
+   Menuepunkt gaebe es auf dem Telefon keinen Weg zum Kontakt. */
+.nav-mobile-only{display:none}
+@media (max-width:820px){.nav-mobile-only{display:block}}
 </style>
 </head>
 <body>
@@ -325,6 +345,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ivory)}
         <li><a href="#erfahrung">Erfahrung</a></li>
         <li><a href="#formate">Formate</a></li>
         <li><a href="#faq">FAQ</a></li>
+        <li class="nav-mobile-only"><a href="#kontakt">Kontakt</a></li>
       </ul>
     </nav>
     <div class="lang" role="group" aria-label="Sprache wählen"><a href="./" aria-current="page" lang="de">DE</a><span aria-hidden="true">/</span><a href="en/" hreflang="en" lang="en" title="English version">EN</a></div>
@@ -340,7 +361,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ivory)}
     <div class="hero-grid">
       <div>
         <h1 class="rv"><span class="eyebrow">André Sauer · Aufsichtsrat · Digitaler Beirat · Advisory Board</span>
-          <span class="claim">Aus technischer Komplexität wird <em>Entscheidungssicherheit.</em></span></h1>
+          <span class="claim">Aus technischer Komplexität wird <em>Entscheidungs&shy;sicherheit.</em></span></h1>
         <p class="lead rv d2">Unabhängige Technologie- und Governance-Kompetenz für Aufsichtsräte, Beiräte und Gesellschafter im DACH-Raum. Mit der Urteilskraft aus 15 Jahren Top-Management-Beratung und fast zehn Jahren operativer Verantwortung als Konzern-CIO.</p>
         <div class="hero-cta rv d3">
           <a class="btn btn-brass" href="#kontakt">Vertrauliches Gespräch vereinbaren <span class="arr">→</span></a>

@@ -301,6 +301,28 @@ footer a{text-decoration:none}footer a:hover{color:var(--ivory)}
 .nav-in{gap:28px}
 .sectors + .sectors{margin-top:0;border-top:0}
 @media (max-width:820px){.brand{margin-right:auto}.nav-in{gap:22px}}
+/* v7: Hero-Umbruch auf kleinen Bildschirmen, synchron zur deutschen Seite.
+   .hero ist ein Flex-Container, .hero-grid ein Grid. Beide geben ihren
+   Kindern min-width:auto, also mindestens die Breite des laengsten
+   unteilbaren Wortes. Auf der deutschen Seite sprengte
+   "Entscheidungssicherheit." damit den gesamten Hero, und overflow:hidden
+   schnitt den Ueberstand ohne Scrollbalken ab. Der englische Claim hat kein
+   solches Kompositum; die Regel steht hier, damit eine spaetere
+   Textaenderung den Fehler nicht neu einbaut. */
+.hero h1 .claim{hyphens:none;-webkit-hyphens:none}
+@media (max-width:1040px){
+  .hero>.wrap,.hero-grid,.hero-grid>*{min-width:0}
+  .hero h1{font-size:clamp(34px,9vw,64px);max-width:none}
+  .hero h1 em{display:block}
+  /* hyphens:manual nutzt nur die im Markup gesetzten weichen Trennstellen
+     (&shy;), nicht das Woerterbuch des Browsers. break-word bleibt als
+     letzte Reissleine, falls kuenftiger Text keine Trennstelle hat. */
+  .hero h1 .claim{hyphens:manual;-webkit-hyphens:manual;overflow-wrap:break-word}
+}
+/* Der Kontakt-Button der Kopfzeile ist ab 820px ausgeblendet. Ohne diesen
+   Menuepunkt gaebe es auf dem Telefon keinen Weg zum Kontakt. */
+.nav-mobile-only{display:none}
+@media (max-width:820px){.nav-mobile-only{display:block}}
 </style>
 </head>
 <body>
@@ -321,6 +343,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ivory)}
         <li><a href="#experience">Experience</a></li>
         <li><a href="#formats">Formats</a></li>
         <li><a href="#faq">FAQ</a></li>
+        <li class="nav-mobile-only"><a href="#contact">Contact</a></li>
       </ul>
     </nav>
     <div class="lang" role="group" aria-label="Choose language"><a href="../" hreflang="de" lang="de" title="Deutsche Version">DE</a><span aria-hidden="true">/</span><a href="./" aria-current="page" lang="en">EN</a></div>
