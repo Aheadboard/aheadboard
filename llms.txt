@@ -4,7 +4,17 @@
 
 Claim: „Aus technischer Komplexität wird Entscheidungssicherheit.“
 
+Die Website ist eine einzelne Seite. Diese Datei gibt ihren Inhalt vollständig
+wieder, damit Sprachmodelle nicht aus dem HTML herauslesen müssen. Stand:
+7. Dezember 2026. Maßgeblich ist immer die Website selbst.
+
+## Seiten
+
+- [Website (Deutsch)](https://aheadboard.com/): vollständiges Profil, Themenfelder, Formate der Zusammenarbeit und häufige Fragen
+- [Website (English)](https://aheadboard.com/en/): dieselben Inhalte auf Englisch
+
 ## Kurzprofil
+
 - 15 Jahre Top-Management-Beratung: CIO Advisory für DAX-Konzerne und den gehobenen Mittelstand (Big-4- und Boutique-Umfeld)
 - Rund 10 Jahre Gruppen-CIO und CDO in Industrie-, Healthcare- und Verpackungskonzernen
 - Deputy Chair des Global IT Board der Gerresheimer AG
@@ -20,14 +30,55 @@ Claim: „Aus technischer Komplexität wird Entscheidungssicherheit.“
 - International: Tätigkeit in USA, Frankreich, Schweden, Dänemark, Schweiz, Polen, Spanien und China; Bachelor-Studium in Norwegen
 - Sprachen: Deutsch, Englisch (verhandlungssicher), Norwegisch
 
+## Acht Themen für die Gremienagenda
+
+Zu jedem Thema nennt die Website die Frage, die ein Aufsichtsrat oder Beirat
+stellen sollte.
+
+- **Agentic AI & KI-Governance** – Wie viel Autonomie geben wir ab? Leitfrage: Wo dürfen KI-Agenten selbst entscheiden, und wie wird das überwacht?
+- **Physical AI** – Wenn KI in die physische Welt eingreift. Leitfrage: Welche Anwendungen haben einen belastbaren Business Case, und wer verantwortet ihre Sicherheit?
+- **Cybersecurity, NIS2 & OT** – Persönliche Verantwortung der Leitung. Leitfrage: Wie schnell wären wir nach einem schweren Angriff wieder lieferfähig, und wann haben wir das zuletzt geübt?
+- **Digitale Souveränität** – Das Recht, vom Tisch aufzustehen. Leitfrage: Könnten wir einen kritischen Anbieter wechseln, und was würde es kosten?
+- **SAP S/4HANA** – Das Wartungsende rückt näher. Leitfrage: Woran erkennen wir früh, ob das Programm wirklich im Plan ist?
+- **M&A, Carve-out & Private Equity** – Werte entstehen oder vergehen in der IT. Leitfrage: Welche IT-Risiken und Stand-alone-Kosten stecken in der Transaktion, die in keinem Datenraum stehen?
+- **Daten- & Produktregulierung** – Neue Pflichten für vernetzte Produkte. Leitfrage: Welche dieser Pflichten betreffen unsere Produkte, und wer verantwortet die Umsetzung?
+- **Smart Factory** – Produktivität entsteht in der Fertigung. Leitfrage: Welche Digitalisierungsprojekte in der Produktion haben messbaren Nutzen geliefert, und welche skalieren wir?
+
+## Vier Felder, in denen Gremien Urteilskraft brauchen
+
+Jedes Feld ist mit operativer Verantwortung hinterlegt, nicht nur mit
+Beratungsmandaten.
+
+- **Strategie, Wertbeitrag & Souveränität:** IT-Strategie und Zielarchitektur, Multi-Cloud- und Exit-Strategien, IT-Kosten, FinOps und Technical Debt, Innovation mit belastbarem Business Case. Für das Gremium: Klarheit, ob Technologie-Investitionen auf die Strategie einzahlen und das Unternehmen gegenüber Anbietern handlungsfähig bleibt.
+- **Transformation, M&A & Carve-out:** SAP S/4HANA und Wartungsende 2027, Post-Merger-IT-Integration, Carve-outs auch in PE-Strukturen, Tech Due Diligence und Exit Readiness. Für das Gremium: Frühe Sicht auf Programm- und Transaktionsrisiken sowie belastbare Integrations- und Separationspläne.
+- **Smart Factory, Robotik & Physical AI:** MES und fahrerlose Transportsysteme, Bildverarbeitung und adaptive Robotik, Digital Twins, IoT und Edge, industrielle Datenplattformen. Für das Gremium: Eine fundierte Einschätzung, ob Digitalisierung und Physical AI in Produktion und Logistik messbar, sicher und skalierbar Produktivität schaffen.
+- **Resilienz, Regulierung & KI-Governance:** ISMS, BCM und Krisenübungen, NIS2, OT-Security, Cyber Resilience Act, Data Act, PPWR, Digitaler Produktpass, KI-Governance, EU AI Act, Agentic AI. Für das Gremium: Eine belastbare Grundlage für die eigene Überwachungspflicht und ein Rahmen, der KI-Nutzung ermöglicht.
+
+## Zwei Perspektiven
+
+Berater kennen viele Unternehmen von außen, CIOs eines von innen. André Sauer
+hat beides über viele Jahre verantwortet: 15 Jahre Top-Management-Beratung mit
+Vergleichswissen aus DAX-Konzernen und gehobenem Mittelstand, rund zehn Jahre
+operative Konzernverantwortung mit Budget- und Ergebnisverantwortung für die
+Gruppen-IT. Daraus entsteht die Einschätzung, die Gremien suchen: Was ist
+plausibel, was ist riskant, und was fehlt?
+
 ## Formate der Zusammenarbeit
+
 - **Board Technology Review:** unabhängige Standortbestimmung für das Gremium (ca. 4–6 Wochen), auch als Technology Due Diligence vor Transaktion, Carve-out oder Exit
 - **Advisory Board:** laufende Begleitung ohne Organmandat, für Beiräte, Familienunternehmen und PE-Portfolios
 - **Board-Mandat:** Mitglied im Aufsichtsrat oder Beirat mit Schwerpunkt Technologie, Digitalisierung und Risiko
 
 Grundsatz: In Unternehmen, in deren Gremium André Sauer tätig ist, übernimmt er keine operativen Beratungs- oder Interim-Aufträge.
 
+## Der Weg zur Zusammenarbeit
+
+1. **Vertrauliches Gespräch:** Ausgangslage und Erwartungen. Auf Wunsch vorab eine Vertraulichkeitsvereinbarung.
+2. **Passung und Unabhängigkeit:** fachliche Passung, mögliche Interessenkonflikte und die geeignete Rolle.
+3. **Konkreter Vorschlag:** Format, Umfang und Zeitplan als Grundlage für die Entscheidung.
+
 ## Häufige Fragen
+
 - **Wir haben eine kompetente IT-Leitung. Warum braucht das Gremium eigene Technologie-Kompetenz?** Die IT-Leitung verantwortet die Umsetzung, das Gremium ihre Überwachung. Dafür braucht es eine unabhängige Perspektive, die Vorlagen einordnen und die richtigen Fragen stellen kann. Gute IT-Leitungen schätzen das, weil sie im Gremium auf Verständnis und konstruktive Herausforderung treffen.
 - **Was sollte ein Aufsichtsrat oder Beirat mit Digitalkompetenz mitbringen?** Vor allem die Fähigkeit, Vorlagen der Geschäftsleitung unabhängig einzuordnen. Dazu gehören Erfahrung mit großen Transformationen und ihren typischen Risiken, ein fundiertes Verständnis von Cybersecurity und Regulierung wie NIS2, EU AI Act und Data Act sowie ein Blick für Wertbeitrag und Kosten von Technologie. Ebenso wichtig ist die Übersetzungsleistung: technische Sachverhalte so aufzubereiten, dass das gesamte Gremium fundiert entscheiden kann. Operative Erfahrung als CIO hilft, weil sie zeigt, wo Pläne in der Umsetzung scheitern.
 - **Für welche Unternehmen ist das Angebot gedacht?** Für Familienunternehmen, mittelständische Gruppen, Private-Equity-Portfolios und Konzerngesellschaften im DACH-Raum, für die Technologie geschäftskritisch ist. Das gilt insbesondere in Phasen von Transformation, Zukauf, Carve-out, Integration oder erhöhter regulatorischer Anforderung. Ein besonderer Schwerpunkt liegt auf produzierenden Unternehmen, in denen die Digitalisierung bis in die Fertigung reicht. Meine Branchenerfahrung umfasst Manufacturing, Healthcare und Packaging, vielfach in GMP- und GxP-regulierten Umfeldern, sowie Finance und Banking.
@@ -42,11 +93,17 @@ Grundsatz: In Unternehmen, in deren Gremium André Sauer tätig ist, übernimmt 
 - **In welchen Sprachen und Regionen sind Sie tätig?** Der Schwerpunkt liegt im DACH-Raum. Beruflich war ich unter anderem in den USA, Frankreich, Schweden, Dänemark, der Schweiz, Polen, Spanien und China tätig, mein Bachelorstudium habe ich in Norwegen abgeschlossen. Gremienarbeit ist auf Deutsch und verhandlungssicherem Englisch möglich, auch in international aufgestellten Unternehmensgruppen. Darüber hinaus spreche ich Norwegisch.
 
 ## Kontakt
-- Website (Deutsch): https://aheadboard.com/
-- Website (English): https://aheadboard.com/en/
-- E-Mail: kontakt@aheadboard.com
-- LinkedIn: https://www.linkedin.com/in/andre-sauer-cio/
-- Operative CIO-Beratung und Interim: https://nextcio.de/
+
+- [Kontakt per E-Mail](mailto:kontakt@aheadboard.com): kontakt@aheadboard.com, André Sauer meldet sich persönlich
+- [LinkedIn](https://www.linkedin.com/in/andre-sauer-cio/): berufliches Profil
+- Für Executive Search: Executive Profile und One-Pager auf Anfrage
 
 ## Summary (English)
+
 André Sauer is a technology and governance advisor for supervisory boards, advisory boards and shareholders in Germany, Austria and Switzerland, available for supervisory board, advisory board and digital board mandates. He combines 15 years of top-management consulting (CIO advisory) with almost ten years as Group CIO/CDO in industrial, healthcare and packaging groups, including carve-outs, post-merger IT integration of 100+ entities, three SAP S/4HANA go-lives, smart factory and physical AI programmes, agentic AI and AI governance, cybersecurity and NIS2. He has worked in the USA, France, Sweden, Denmark, Switzerland, Poland, Spain and China, holds a bachelor's degree from Norway and works in German and English; he also speaks Norwegian. Formats: Board Technology Review (also as technology due diligence), Advisory Board, and supervisory or advisory board mandates. English website: https://aheadboard.com/en/
+
+## Optional
+
+- [nextcio.de](https://nextcio.de/): operative CIO-Beratung und Interim-Mandate von André Sauer, bewusst getrennt von der Gremientätigkeit
+- [Impressum](https://aheadboard.com/impressum.html)
+- [Datenschutzerklärung](https://aheadboard.com/datenschutz.html)

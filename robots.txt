@@ -21,4 +21,7 @@ User-agent: Google-Extended
 User-agent: Applebot-Extended
 Allow: /
 
+# Zusammenfassung der Seiteninhalte fuer Sprachmodelle:
+# https://aheadboard.com/llms.txt (kein offizieller Standard, nur ein Hinweis)
+
 Sitemap: https://aheadboard.com/sitemap.xml

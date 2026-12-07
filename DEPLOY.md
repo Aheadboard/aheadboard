@@ -80,6 +80,10 @@ Schlägt eine Prüfung fehl, wird der Job rot.
   oder eingebundene Dienste ändern. Die Datenschutzerklärung sagt derzeit zu:
   keine Drittanbieter-Inhalte, Schriften ausschließlich vom eigenen Server,
   Logfiles nach 14 Tagen gelöscht. Wer eines davon ändert, muss den Text ändern.
+- `llms.txt` gibt den Seiteninhalt für Sprachmodelle wieder und wiederholt ihn
+  dabei wörtlich. Wer Profil, Themen, Formate oder FAQ auf der Startseite ändert,
+  muss die Datei nachziehen, sonst driftet sie auseinander. Sie trägt oben ein
+  Datum, an dem sich das ablesen lässt.
 - Schriften: Herkunft, Lizenzlage und Bauanleitung stehen in `fonts/README.md`.
   Die `@font-face`-Regeln liegen inline in allen fünf HTML-Dateien, eine
   Änderung muss überall nachgezogen werden.
