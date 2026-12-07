@@ -639,5 +639,82 @@ footer a{text-decoration:none}footer a:hover{color:var(--ivory)}
   document.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('details').forEach(o=>{if(o!==d)o.open=false})}));
 })();
 </script>
+<!-- Reichweitenmessung ueber eine eigene Gegenstelle auf derselben Domain.
+     Es wird kein fremdes Skript geladen und nichts auf dem Geraet abgelegt
+     oder ausgelesen: kein Cookie, kein localStorage, kein sessionStorage.
+     Wer "Do Not Track" oder "Global Privacy Control" gesetzt hat, wird gar
+     nicht erst gezaehlt. Was gespeichert wird, steht in der
+     Datenschutzerklaerung. -->
+<script>
+(function(){
+  var n = navigator;
+  if (n.doNotTrack === '1' || window.doNotTrack === '1' || n.msDoNotTrack === '1' || n.globalPrivacyControl) return;
+  if (!n.sendBeacon) return;
+
+  // Kennung dieses einen Seitenaufrufs. Sie lebt nur im Arbeitsspeicher und
+  // dient dazu, mehrere Meldungen desselben Aufrufs zusammenzufassen.
+  var aufruf = '';
+  while (aufruf.length < 12) { aufruf += Math.random().toString(36).replace(/[^a-z0-9]/g, ''); }
+  aufruf = aufruf.slice(0, 12);
+  var seite = (location.pathname || '/').slice(0, 40),
+      quelle = '', dauer = 0, tiefe = 0, kontakt = 0, mail = 0,
+      sichtbarSeit = Date.now(), zuletzt = '';
+
+  // Nur der Hostname der verweisenden Seite, nicht die vollstaendige Adresse.
+  try {
+    if (document.referrer) {
+      var h = new URL(document.referrer).hostname;
+      if (h && h !== location.hostname) quelle = h;
+    }
+  } catch (e) {}
+
+  var breite = innerWidth < 640 ? 'klein' : innerWidth < 1100 ? 'mittel' : 'gross';
+
+  function messen(){
+    if (document.visibilityState !== 'hidden') {
+      dauer += Math.round((Date.now() - sichtbarSeit) / 1000);
+    }
+    sichtbarSeit = Date.now();
+    var d = document.documentElement;
+    var p = Math.round((window.scrollY + innerHeight) / Math.max(d.scrollHeight, 1) * 100);
+    if (p > tiefe) tiefe = Math.min(100, p);
+  }
+
+  function senden(){
+    messen();
+    var stand = dauer + '|' + tiefe + '|' + kontakt + '|' + mail;
+    if (stand === zuletzt) return;
+    zuletzt = stand;
+    try {
+      n.sendBeacon('/mess.php', new Blob([JSON.stringify({
+        aufruf: aufruf, seite: seite, sprache: (n.language || '').slice(0, 5),
+        quelle: quelle, breite: breite, dauer: dauer, tiefe: tiefe,
+        kontakt: kontakt, mail: mail
+      })], { type: 'text/plain' }));
+    } catch (e) {}
+  }
+
+  // Einmal gleich zu Beginn, damit der Aufruf auch dann gezaehlt ist, wenn
+  // der Browser spaeter keine Gelegenheit mehr zum Melden gibt.
+  senden();
+
+  addEventListener('scroll', messen, { passive: true });
+  addEventListener('pagehide', senden);
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState === 'hidden') { senden(); } else { sichtbarSeit = Date.now(); }
+  });
+  document.addEventListener('click', function(e){
+    var a = e.target && e.target.closest && e.target.closest('a[href^="mailto:"]');
+    if (a) { mail = 1; senden(); }
+  }, true);
+
+  var ziel = document.getElementById('kontakt') || document.getElementById('contact');
+  if (ziel && window.IntersectionObserver) {
+    new IntersectionObserver(function(eintraege, beobachter){
+      if (eintraege[0].isIntersecting) { kontakt = 1; beobachter.disconnect(); senden(); }
+    }, { threshold: 0.3 }).observe(ziel);
+  }
+})();
+</script>
 </body>
 </html>

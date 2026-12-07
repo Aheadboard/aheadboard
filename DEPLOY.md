@@ -80,6 +80,12 @@ Schlägt eine Prüfung fehl, wird der Job rot.
   oder eingebundene Dienste ändern. Die Datenschutzerklärung sagt derzeit zu:
   keine Drittanbieter-Inhalte, Schriften ausschließlich vom eigenen Server,
   Logfiles nach 14 Tagen gelöscht. Wer eines davon ändert, muss den Text ändern.
+- Das Zählskript der Reichweitenmessung steht inline am Ende von `index.html`
+  und `en/index.html`, die Gegenstelle ist `mess.php`, die Auswertung liegt
+  unter `/auswertung/`. Die Rohdaten schreibt der Server selbst nach
+  `mess-daten/`; dieses Verzeichnis gehört nicht ins Repository und wird vom
+  Deploy nicht angefasst. Wer an der Messung etwas ändert, muss Ziffer 5 der
+  Datenschutzerklärung nachziehen.
 - `llms.txt` gibt den Seiteninhalt für Sprachmodelle wieder und wiederholt ihn
   dabei wörtlich. Wer Profil, Themen, Formate oder FAQ auf der Startseite ändert,
   muss die Datei nachziehen, sonst driftet sie auseinander. Sie trägt oben ein
@@ -87,6 +93,26 @@ Schlägt eine Prüfung fehl, wird der Job rot.
 - Schriften: Herkunft, Lizenzlage und Bauanleitung stehen in `fonts/README.md`.
   Die `@font-face`-Regeln liegen inline in allen fünf HTML-Dateien, eine
   Änderung muss überall nachgezogen werden.
+
+## Reichweitenmessung
+
+Eigenes Verfahren, kein Drittanbieter, keine Cookies. Das Zählskript meldet an
+`mess.php`, das die Daten tageweise als NDJSON nach `mess-daten/` schreibt.
+Gespeichert werden Tag und Stunde, Seite, Sprache, Hostname der verweisenden
+Seite, Fensterbreite als Kategorie, Verweildauer, Scrolltiefe sowie die beiden
+Merkmale „Kontaktabschnitt gesehen" und „Mail-Adresse angeklickt". Statt der
+IP-Adresse wird eine Prüfsumme mit täglich wechselndem Zufallswert abgelegt.
+Rohdaten werden nach 180 Tagen gelöscht, der Zufallswert nach zwei Tagen.
+
+Die Auswertung unter `/auswertung/` zeigt sich nur mit Passwort und weigert
+sich zu arbeiten, solange keines gesetzt ist. Der Schutz wird in Plesk
+eingerichtet: Domain auswählen, *Passwortgeschützte Verzeichnisse*,
+Verzeichnis `/auswertung` anlegen, Benutzer vergeben. Der Pfad zur
+Passwortdatei steht bewusst nicht im Repository.
+
+Besucher mit „Do Not Track" oder „Global Privacy Control" werden nicht
+gezählt, ebenso wenig Aufrufe ohne JavaScript. Die Zahlen sind deshalb eine
+Untergrenze, kein Vollbild.
 
 ## Offen
 
