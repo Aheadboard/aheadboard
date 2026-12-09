@@ -105,11 +105,21 @@ IP-Adresse wird eine Prüfsumme mit täglich wechselndem Zufallswert abgelegt.
 Rohdaten werden nach 180 Tagen gelöscht, der Zufallswert nach zwei Tagen.
 
 Die Auswertung unter `/auswertung/` ist ohne Passwort erreichbar, aber
-nirgends verlinkt. Suchmaschinen sperrt sie dreifach aus: `Disallow` in
-`robots.txt` (in jeder Gruppe, sonst greift es für namentlich genannte Crawler
-nicht), Header `X-Robots-Tag: noindex` und das robots-Meta-Element. Sie zeigt
-nur Summen, keine einzelnen Aufrufe und keine Prüfsummen. Wer die Adresse
-kennt, sieht die Zahlen; `robots.txt` ist selbst öffentlich und nennt den Pfad.
+nirgends verlinkt. Aus dem Suchindex halten sie der Header
+`X-Robots-Tag: noindex` und das robots-Meta-Element. In `robots.txt` steht sie
+absichtlich **nicht**: Ein `Disallow` würde Crawler daran hindern, das
+`noindex` zu lesen, sodass die Adresse ohne Inhalt doch im Index landen
+könnte, und es würde den Pfad jedem verraten, der `robots.txt` öffnet.
+
+Weil die Seite öffentlich ist, zeigt sie nur Summen. Quellen, Sprachen und
+Seiten erscheinen einzeln erst ab drei verschiedenen Besuchern, alles darunter
+gesammelt in einer Zeile. Seiten werden nur aus einer festen Liste benannt,
+damit erfundene Adressen, die jemand an `mess.php` schickt, nicht auf der
+Seite stehen. Das Ergebnis wird je Zeitraum fünf Minuten zwischengespeichert
+(`mess-daten/.auswertung-*.json`), damit häufige Aufrufe nicht jedes Mal alle
+Rohdaten einlesen. Wer gezielt aus vielen Anschlüssen Fantasie-Quellen meldet,
+kann sie trotzdem in die Liste bringen. Ganz verhindern lässt sich das nur mit
+einem Passwort.
 
 Besucher mit „Do Not Track" oder „Global Privacy Control" werden nicht
 gezählt, ebenso wenig Aufrufe ohne JavaScript. Die Zahlen sind deshalb eine

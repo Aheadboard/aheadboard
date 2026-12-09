@@ -3,8 +3,10 @@
  * Auswertung der eigenen Reichweitenmessung.
  *
  * Diese Seite liest die Rohdaten aus ../mess-daten und zeigt sie an. Sie ist
- * ohne Passwort erreichbar, aber nirgends verlinkt. Suchmaschinen halten sich
- * ueber robots.txt, den X-Robots-Tag-Header und das robots-Meta-Element fern.
+ * ohne Passwort erreichbar, aber nirgends verlinkt. Von der Indexierung nehmen
+ * sie der X-Robots-Tag-Header und das robots-Meta-Element aus. robots.txt
+ * nennt den Pfad bewusst nicht: ein Disallow dort wuerde Crawler daran
+ * hindern, das noindex ueberhaupt zu lesen, und die Adresse zudem verraten.
  * Angezeigt werden nur Summen; einzelne Aufrufe, Pruefsummen oder Rohzeilen
  * gibt die Seite nicht aus.
  */
@@ -17,6 +19,26 @@ header('X-Robots-Tag: noindex, nofollow');
 header('Cache-Control: no-store');
 
 /* ------------------------------------------------------------------ *
+ * Einstellungen.
+ * Die Seite ist oeffentlich erreichbar. Deshalb erscheint ein Eintrag in
+ * den Tabellen nur, wenn ihn mindestens MINDEST verschiedene Besucher
+ * erzeugt haben; seltenere landen gesammelt in einer Sammelzeile. So laesst
+ * sich kein einzelner Besuch einer Quelle zuordnen, und wer Fantasiewerte an
+ * mess.php schickt, muss das aus mehreren Anschluessen tun, bevor sie hier
+ * stehen. Seiten werden nur aus einer festen Liste angezeigt.
+ * ------------------------------------------------------------------ */
+const MINDEST      = 3;
+const MAX_ZEILEN   = 200000;   // Obergrenze je Berechnung, schuetzt Speicher und Rechenzeit
+const ZWISCHENZEIT = 300;      // Sekunden, die ein berechnetes Ergebnis wiederverwendet wird
+const SEITEN       = [
+    '/'              => 'Startseite, deutsch',
+    '/index.html'    => 'Startseite, deutsch',
+    '/en'            => 'Startseite, englisch',
+    '/en/'           => 'Startseite, englisch',
+    '/en/index.html' => 'Startseite, englisch',
+];
+
+/* ------------------------------------------------------------------ *
  * Zeitraum
  * ------------------------------------------------------------------ */
 $tage  = (int) ($_GET['tage'] ?? 30);
@@ -25,70 +47,134 @@ $heute = new DateTimeImmutable('now', new DateTimeZone('Europe/Berlin'));
 $ab    = $heute->modify('-' . ($tage - 1) . ' days')->format('Y-m-d');
 
 /* ------------------------------------------------------------------ *
- * Einlesen und je Seitenaufruf zusammenfassen.
+ * Berechnen, hoechstens alle ZWISCHENZEIT Sekunden je Zeitraum.
+ * Das Ergebnis enthaelt nur Summen und liegt im gesperrten Datenverzeichnis.
+ * ------------------------------------------------------------------ */
+$ablage = ABLAGE . '/.auswertung-' . $tage . '.json';
+$daten  = null;
+if (is_file($ablage) && time() - (int) @filemtime($ablage) < ZWISCHENZEIT) {
+    $daten = json_decode((string) @file_get_contents($ablage), true);
+}
+if (!is_array($daten) || ($daten['ab'] ?? '') !== $ab) {
+    $daten = berechne($ab);
+    if (is_dir(ABLAGE) && is_writable(ABLAGE)) {
+        $temp = $ablage . '.' . bin2hex(random_bytes(4));
+        if (@file_put_contents($temp, json_encode($daten)) !== false) {
+            @rename($temp, $ablage);
+        } else {
+            @unlink($temp);
+        }
+    }
+}
+
+/*
  * Ein Aufruf meldet sich mehrfach, damit die Verweildauer auch dann
  * ankommt, wenn der Browser spaeter keine Gelegenheit mehr dazu gibt.
  * Gueltig ist jeweils die letzte, hoechste Meldung.
- * ------------------------------------------------------------------ */
-$aufrufe = [];
-foreach ((array) @glob(ABLAGE . '/*.ndjson') as $datei) {
-    if (!preg_match('~(\d{4}-\d{2}-\d{2})\.ndjson$~', (string) $datei, $t) || $t[1] < $ab) {
-        continue;
-    }
-    $strom = @fopen((string) $datei, 'r');
-    if (!$strom) {
-        continue;
-    }
-    while (($zeile = fgets($strom)) !== false) {
-        $s = json_decode($zeile, true);
-        if (!is_array($s) || !isset($s['aufruf'])) {
+ */
+function berechne(string $ab): array
+{
+    $aufrufe = [];
+    $zeilen  = 0;
+    $dateien = (array) @glob(ABLAGE . '/*.ndjson');
+    rsort($dateien);   // neueste zuerst, falls MAX_ZEILEN greift
+    foreach ($dateien as $datei) {
+        if (!preg_match('~(\d{4}-\d{2}-\d{2})\.ndjson$~', (string) $datei, $t) || $t[1] < $ab) {
             continue;
         }
-        $id = $s['aufruf'];
-        if (!isset($aufrufe[$id])) {
+        $strom = @fopen((string) $datei, 'r');
+        if (!$strom) {
+            continue;
+        }
+        while ($zeilen < MAX_ZEILEN && ($zeile = fgets($strom, 2048)) !== false) {
+            $zeilen++;
+            $s = json_decode($zeile, true);
+            if (!is_array($s) || !isset($s['aufruf'])) {
+                continue;
+            }
+            $id = (string) $s['aufruf'];
+            if (isset($aufrufe[$id])) {
+                foreach (['dauer', 'tiefe', 'kontakt', 'mail'] as $feld) {
+                    $s[$feld] = max((int) ($aufrufe[$id][$feld] ?? 0), (int) ($s[$feld] ?? 0));
+                }
+            }
             $aufrufe[$id] = $s;
+        }
+        fclose($strom);
+    }
+
+    $proTag = $geraete = $quellen = $sprachen = $seiten = [];
+    $dauern = [];
+    $mail   = $kontakt = 0;
+
+    foreach ($aufrufe as $s) {
+        $tag    = (string) ($s['tag'] ?? '');
+        $geraet = (string) ($s['geraet'] ?? '');
+        if ($tag === '' || $geraet === '') {
             continue;
         }
-        $a = $aufrufe[$id];
-        foreach (['dauer', 'tiefe', 'kontakt', 'mail'] as $feld) {
-            $s[$feld] = max((int) ($a[$feld] ?? 0), (int) ($s[$feld] ?? 0));
+        $proTag[$tag]['aufrufe'] = ($proTag[$tag]['aufrufe'] ?? 0) + 1;
+        $proTag[$tag]['geraete'][$geraet] = true;
+        $geraete[$geraet] = true;
+
+        $seite = SEITEN[(string) ($s['seite'] ?? '')] ?? '';
+        $q     = ($s['quelle'] ?? '') !== '' ? (string) $s['quelle'] : '(direkt oder ohne Angabe)';
+        $sp    = ($s['sprache'] ?? '') !== '' ? substr((string) $s['sprache'], 0, 2) : '?';
+        $seiten[$seite][$geraet]  = ($seiten[$seite][$geraet] ?? 0) + 1;
+        $quellen[$q][$geraet]     = ($quellen[$q][$geraet] ?? 0) + 1;
+        $sprachen[$sp][$geraet]   = ($sprachen[$sp][$geraet] ?? 0) + 1;
+
+        if ((int) ($s['dauer'] ?? 0) > 0) {
+            $dauern[] = (int) $s['dauer'];
         }
-        $aufrufe[$id] = $s;
+        $mail    += (int) ($s['mail'] ?? 0);
+        $kontakt += (int) ($s['kontakt'] ?? 0);
     }
-    fclose($strom);
+
+    ksort($proTag);
+    $verlauf = [];
+    foreach ($proTag as $tag => $w) {
+        $verlauf[$tag] = ['besucher' => count($w['geraete']), 'aufrufe' => $w['aufrufe']];
+    }
+
+    return [
+        'ab'       => $ab,
+        'gesamt'   => count($aufrufe),
+        'besucher' => count($geraete),
+        'median'   => median($dauern),
+        'kontakt'  => $kontakt,
+        'mail'     => $mail,
+        'verlauf'  => $verlauf,
+        'quellen'  => verdichte($quellen, 'übrige Quellen, je unter ' . MINDEST . ' Besucher'),
+        'sprachen' => verdichte($sprachen, 'übrige Sprachen, je unter ' . MINDEST . ' Besucher'),
+        'seiten'   => verdichte($seiten, 'andere Adressen oder je unter ' . MINDEST . ' Besucher'),
+    ];
 }
 
-/* ------------------------------------------------------------------ *
- * Kennzahlen
- * ------------------------------------------------------------------ */
-$proTag = $geraete = $quellen = $sprachen = $seiten = [];
-$dauern = [];
-$mail   = $kontakt = 0;
-
-foreach ($aufrufe as $s) {
-    $tag    = (string) ($s['tag'] ?? '');
-    $geraet = (string) ($s['geraet'] ?? '');
-    if ($tag === '' || $geraet === '') {
-        continue;
+/*
+ * Macht aus [Eintrag => [Pruefsumme => Aufrufe]] eine Liste aus Eintrag,
+ * Besuchern und Aufrufen. Eintraege mit weniger als MINDEST Besuchern und der
+ * leere Eintrag (unbekannte Seite) gehen in die Sammelzeile.
+ */
+function verdichte(array $roh, string $sammel): array
+{
+    $liste = [];
+    $rest  = ['name' => $sammel, 'besucher' => [], 'aufrufe' => 0];
+    foreach ($roh as $name => $jeGeraet) {
+        $name = (string) $name;
+        if ($name !== '' && count($jeGeraet) >= MINDEST) {
+            $liste[] = ['name' => $name, 'besucher' => count($jeGeraet), 'aufrufe' => array_sum($jeGeraet)];
+            continue;
+        }
+        $rest['besucher'] += $jeGeraet;
+        $rest['aufrufe']  += array_sum($jeGeraet);
     }
-    $proTag[$tag]['aufrufe'] = ($proTag[$tag]['aufrufe'] ?? 0) + 1;
-    $proTag[$tag]['geraete'][$geraet] = true;
-    $geraete[$geraet] = true;
-
-    $seite = (string) ($s['seite'] ?? '?');
-    $seiten[$seite] = ($seiten[$seite] ?? 0) + 1;
-
-    $q = ($s['quelle'] ?? '') !== '' ? (string) $s['quelle'] : '(direkt oder ohne Angabe)';
-    $quellen[$q] = ($quellen[$q] ?? 0) + 1;
-
-    $sp = ($s['sprache'] ?? '') !== '' ? substr((string) $s['sprache'], 0, 2) : '?';
-    $sprachen[$sp] = ($sprachen[$sp] ?? 0) + 1;
-
-    if ((int) ($s['dauer'] ?? 0) > 0) {
-        $dauern[] = (int) $s['dauer'];
+    usort($liste, static fn($a, $b) => $b['besucher'] <=> $a['besucher'] ?: $b['aufrufe'] <=> $a['aufrufe']);
+    if ($rest['aufrufe'] > 0) {
+        $rest['besucher'] = count($rest['besucher']);
+        $liste[] = $rest;
     }
-    $mail    += (int) ($s['mail'] ?? 0);
-    $kontakt += (int) ($s['kontakt'] ?? 0);
+    return $liste;
 }
 
 function median(array $werte): int
@@ -114,12 +200,8 @@ function h(string $t): string
     return htmlspecialchars($t, ENT_QUOTES, 'UTF-8');
 }
 
-arsort($quellen);
-arsort($seiten);
-ksort($proTag);
-$gesamt    = count($aufrufe);
-$besucher  = count($geraete);
-$spitze    = max(1, max(array_map(static fn($t) => $t['aufrufe'], $proTag ?: [['aufrufe' => 1]])));
+$gesamt = (int) $daten['gesamt'];
+$spitze = max(1, ...array_map(static fn($t) => (int) $t['aufrufe'], array_values($daten['verlauf'] ?: [['aufrufe' => 1]])));
 ?>
 <!doctype html>
 <html lang="de">
@@ -169,11 +251,11 @@ td.z,th.z{text-align:right;padding-right:0}
 <?php else: ?>
 
 <div class="karten">
-  <div class="karte"><b><?= $besucher ?></b><span>Besucher</span></div>
+  <div class="karte"><b><?= (int) $daten['besucher'] ?></b><span>Besucher</span></div>
   <div class="karte"><b><?= $gesamt ?></b><span>Seitenaufrufe</span></div>
-  <div class="karte"><b><?= h(dauer(median($dauern))) ?></b><span>Verweildauer, Median</span></div>
-  <div class="karte"><b><?= $kontakt ?></b><span>bis zum Kontakt gelesen</span></div>
-  <div class="karte"><b><?= $mail ?></b><span>Klicks auf die Mail-Adresse</span></div>
+  <div class="karte"><b><?= h(dauer((int) $daten['median'])) ?></b><span>Verweildauer, Median</span></div>
+  <div class="karte"><b><?= (int) $daten['kontakt'] ?></b><span>bis zum Kontakt gelesen</span></div>
+  <div class="karte"><b><?= (int) $daten['mail'] ?></b><span>Klicks auf die Mail-Adresse</span></div>
 </div>
 <p class="hinweis">Besucher werden je Tag gezählt. Wer an zwei Tagen kommt, zählt zweimal –
 die Messung legt bewusst nichts auf dem Gerät ab, mit dem sich das unterscheiden ließe.</p>
@@ -181,11 +263,11 @@ die Messung legt bewusst nichts auf dem Gerät ab, mit dem sich das unterscheide
 <h2>Verlauf</h2>
 <table>
 <tr><th>Tag</th><th class="z">Besucher</th><th class="z">Aufrufe</th><th style="width:38%"></th></tr>
-<?php foreach (array_reverse($proTag, true) as $tag => $w): ?>
+<?php foreach (array_reverse($daten['verlauf'], true) as $tag => $w): ?>
 <tr>
-  <td><?= h($tag) ?></td>
-  <td class="z"><?= count($w['geraete']) ?></td>
-  <td class="z"><?= $w['aufrufe'] ?></td>
+  <td><?= h((string) $tag) ?></td>
+  <td class="z"><?= (int) $w['besucher'] ?></td>
+  <td class="z"><?= (int) $w['aufrufe'] ?></td>
   <td style="padding-left:14px"><i class="balken" style="width:<?= (int) round($w['aufrufe'] / $spitze * 100) ?>%"></i></td>
 </tr>
 <?php endforeach; ?>
@@ -193,9 +275,9 @@ die Messung legt bewusst nichts auf dem Gerät ab, mit dem sich das unterscheide
 
 <h2>Quellen</h2>
 <table>
-<tr><th>Verweisende Seite</th><th class="z">Aufrufe</th></tr>
-<?php foreach (array_slice($quellen, 0, 15, true) as $q => $n): ?>
-<tr><td><?= h((string) $q) ?></td><td class="z"><?= $n ?></td></tr>
+<tr><th>Verweisende Seite</th><th class="z">Besucher</th><th class="z">Aufrufe</th></tr>
+<?php foreach ($daten['quellen'] as $z): ?>
+<tr><td><?= h((string) $z['name']) ?></td><td class="z"><?= (int) $z['besucher'] ?></td><td class="z"><?= (int) $z['aufrufe'] ?></td></tr>
 <?php endforeach; ?>
 </table>
 <p class="hinweis">Aufrufe aus der LinkedIn-App, aus E-Mail-Programmen und von Seiten mit strenger
@@ -204,15 +286,15 @@ mit „hat die Adresse selbst eingetippt“.</p>
 
 <h2>Sprache und Seite</h2>
 <table>
-<tr><th>Browsersprache</th><th class="z">Aufrufe</th></tr>
-<?php foreach ($sprachen as $sp => $n): ?>
-<tr><td><?= h((string) $sp) ?></td><td class="z"><?= $n ?></td></tr>
+<tr><th>Browsersprache</th><th class="z">Besucher</th><th class="z">Aufrufe</th></tr>
+<?php foreach ($daten['sprachen'] as $z): ?>
+<tr><td><?= h((string) $z['name']) ?></td><td class="z"><?= (int) $z['besucher'] ?></td><td class="z"><?= (int) $z['aufrufe'] ?></td></tr>
 <?php endforeach; ?>
 </table>
 <table style="margin-top:22px">
-<tr><th>Aufgerufene Seite</th><th class="z">Aufrufe</th></tr>
-<?php foreach ($seiten as $seite => $n): ?>
-<tr><td><?= h((string) $seite) ?></td><td class="z"><?= $n ?></td></tr>
+<tr><th>Aufgerufene Seite</th><th class="z">Besucher</th><th class="z">Aufrufe</th></tr>
+<?php foreach ($daten['seiten'] as $z): ?>
+<tr><td><?= h((string) $z['name']) ?></td><td class="z"><?= (int) $z['besucher'] ?></td><td class="z"><?= (int) $z['aufrufe'] ?></td></tr>
 <?php endforeach; ?>
 </table>
 
@@ -220,7 +302,9 @@ mit „hat die Adresse selbst eingetippt“.</p>
 
 <h2>Was hier nicht steht</h2>
 <p class="hinweis">Weder IP-Adresse noch vollständige Browserkennung oder vollständige Herkunftsadresse
-werden gespeichert. Die Rohdaten werden nach 180 Tagen gelöscht. Wer im Browser „Do Not Track“
+werden gespeichert. Die Rohdaten werden nach 180 Tagen gelöscht. Einträge, die weniger als
+<?= MINDEST ?> Besucher erzeugt haben, erscheinen nur gesammelt, die Zahlen sind bis zu
+<?= intdiv(ZWISCHENZEIT, 60) ?> Minuten alt. Wer im Browser „Do Not Track“
 oder „Global Privacy Control“ gesetzt hat, wird gar nicht erst gezählt.</p>
 
 </div></body>

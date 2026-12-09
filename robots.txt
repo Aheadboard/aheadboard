@@ -1,11 +1,5 @@
 # robots.txt – aheadboard.com
-#
-# /auswertung/ zeigt die Besucherzahlen und ist fuer Suchmaschinen gesperrt.
-# Die Zeile steht in jeder Gruppe, weil ein Crawler nur die Gruppe liest, die
-# ihn namentlich nennt, und die Regeln unter "*" dann nicht mehr beachtet.
-
 User-agent: *
-Disallow: /auswertung/
 Allow: /
 
 # KI-Such- und Antwortdienste ausdrücklich zugelassen (GEO: Sichtbarkeit in ChatGPT, Perplexity, Claude, Gemini, Copilot)
@@ -17,7 +11,6 @@ User-agent: Claude-SearchBot
 User-agent: Claude-User
 User-agent: Bingbot
 User-agent: Googlebot
-Disallow: /auswertung/
 Allow: /
 
 # KI-Trainings-Crawler: zugelassen, damit Modelle Profil und Positionierung kennen.
@@ -26,7 +19,6 @@ User-agent: GPTBot
 User-agent: ClaudeBot
 User-agent: Google-Extended
 User-agent: Applebot-Extended
-Disallow: /auswertung/
 Allow: /
 
 # Zusammenfassung der Seiteninhalte fuer Sprachmodelle:
