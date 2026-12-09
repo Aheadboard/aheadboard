@@ -104,11 +104,12 @@ Merkmale „Kontaktabschnitt gesehen" und „Mail-Adresse angeklickt". Statt der
 IP-Adresse wird eine Prüfsumme mit täglich wechselndem Zufallswert abgelegt.
 Rohdaten werden nach 180 Tagen gelöscht, der Zufallswert nach zwei Tagen.
 
-Die Auswertung unter `/auswertung/` zeigt sich nur mit Passwort und weigert
-sich zu arbeiten, solange keines gesetzt ist. Der Schutz wird in Plesk
-eingerichtet: Domain auswählen, *Passwortgeschützte Verzeichnisse*,
-Verzeichnis `/auswertung` anlegen, Benutzer vergeben. Der Pfad zur
-Passwortdatei steht bewusst nicht im Repository.
+Die Auswertung unter `/auswertung/` ist ohne Passwort erreichbar, aber
+nirgends verlinkt. Suchmaschinen sperrt sie dreifach aus: `Disallow` in
+`robots.txt` (in jeder Gruppe, sonst greift es für namentlich genannte Crawler
+nicht), Header `X-Robots-Tag: noindex` und das robots-Meta-Element. Sie zeigt
+nur Summen, keine einzelnen Aufrufe und keine Prüfsummen. Wer die Adresse
+kennt, sieht die Zahlen; `robots.txt` ist selbst öffentlich und nennt den Pfad.
 
 Besucher mit „Do Not Track" oder „Global Privacy Control" werden nicht
 gezählt, ebenso wenig Aufrufe ohne JavaScript. Die Zahlen sind deshalb eine

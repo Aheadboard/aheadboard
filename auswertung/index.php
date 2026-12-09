@@ -2,12 +2,11 @@
 /*
  * Auswertung der eigenen Reichweitenmessung.
  *
- * Diese Seite liest die Rohdaten aus ../mess-daten und zeigt sie an. Sie
- * laesst sich nur mit Passwort aufrufen und weigert sich zu arbeiten,
- * solange keines gesetzt ist: ein Verzeichnisschutz wird in Plesk unter
- * "Passwortgeschuetzte Verzeichnisse" fuer /auswertung eingerichtet. Der
- * Pfad zur Passwortdatei steht bewusst nicht in diesem oeffentlichen
- * Repository, deshalb uebernimmt Plesk diesen Teil.
+ * Diese Seite liest die Rohdaten aus ../mess-daten und zeigt sie an. Sie ist
+ * ohne Passwort erreichbar, aber nirgends verlinkt. Suchmaschinen halten sich
+ * ueber robots.txt, den X-Robots-Tag-Header und das robots-Meta-Element fern.
+ * Angezeigt werden nur Summen; einzelne Aufrufe, Pruefsummen oder Rohzeilen
+ * gibt die Seite nicht aus.
  */
 
 declare(strict_types=1);
@@ -16,20 +15,6 @@ const ABLAGE = __DIR__ . '/../mess-daten';
 
 header('X-Robots-Tag: noindex, nofollow');
 header('Cache-Control: no-store');
-
-$angemeldet = !empty($_SERVER['PHP_AUTH_USER']) || !empty($_SERVER['REMOTE_USER']) || !empty($_SERVER['REDIRECT_REMOTE_USER']);
-if (!$angemeldet) {
-    http_response_code(403);
-    header('Content-Type: text/html; charset=utf-8');
-    echo '<!doctype html><meta charset="utf-8"><title>Nicht freigegeben</title>'
-       . '<body style="font:16px/1.6 system-ui;max-width:40em;margin:12vh auto;padding:0 1.5em;color:#0B1F33">'
-       . '<h1 style="font-size:1.4em">Diese Auswertung ist nicht geschützt</h1>'
-       . '<p>Sie zeigt erst Daten, wenn das Verzeichnis <code>/auswertung</code> ein Passwort hat. '
-       . 'In Plesk: Domain auswählen, <em>Passwortgeschützte Verzeichnisse</em>, Verzeichnis <code>/auswertung</code> '
-       . 'anlegen und einen Benutzer dafür vergeben.</p>'
-       . '<p>Bis dahin bleibt diese Seite leer – damit die Zahlen nicht versehentlich öffentlich stehen.</p>';
-    exit;
-}
 
 /* ------------------------------------------------------------------ *
  * Zeitraum
