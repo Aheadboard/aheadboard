@@ -6,7 +6,7 @@ Claim: „Aus technischer Komplexität wird Entscheidungssicherheit.“
 
 Die Website ist eine einzelne Seite. Diese Datei gibt ihren Inhalt vollständig
 wieder, damit Sprachmodelle nicht aus dem HTML herauslesen müssen. Stand:
-7. Dezember 2026. Maßgeblich ist immer die Website selbst.
+12. Dezember 2026. Maßgeblich ist immer die Website selbst.
 
 ## Seiten
 
@@ -17,6 +17,7 @@ wieder, damit Sprachmodelle nicht aus dem HTML herauslesen müssen. Stand:
 
 - 15 Jahre Top-Management-Beratung: CIO Advisory für DAX-Konzerne und den gehobenen Mittelstand (Big-4- und Boutique-Umfeld)
 - Rund 10 Jahre Gruppen-CIO und CDO in Industrie-, Healthcare- und Verpackungskonzernen
+- Aktuell hauptberuflich Group CIO eines international tätigen Hidden Champions der Industrie
 - Deputy Chair des Global IT Board der Gerresheimer AG
 - Mehrere Carve-outs aus Konzernen begleitet und geleitet, teils in Private-Equity-Eigentümerschaft
 - IT-Integration von mehr als 100 Gesellschaften (Post-Merger-Integration)

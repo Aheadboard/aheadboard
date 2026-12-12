@@ -127,8 +127,8 @@ Untergrenze, kein Vollbild.
 
 ## Offen
 
-- Google Search Console und Bing Webmaster Tools einrichten, `sitemap.xml`
-  einreichen.
+- Google Search Console und Bing Webmaster Tools sind eingerichtet und
+  bestätigt (12. Dezember 2026). Prüfen, ob `sitemap.xml` dort eingereicht ist.
 
 ---
 
