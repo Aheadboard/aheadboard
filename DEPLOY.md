@@ -73,6 +73,22 @@ Schlägt eine Prüfung fehl, wird der Job rot.
 > bewusst aus. Würde nginx die Weiterleitung übernehmen, bestünde die
 > Live-Prüfung auch dann, wenn die `.htaccess` gar nicht angekommen wäre.
 
+## Anfrageformular
+
+`anfrage.php` (DE) und `anfrage.php?lang=en` (EN). Ohne JavaScript, Cookies,
+Captcha und Drittanbieter. Die Anfrage geht per PHP-`mail()` an
+`kontakt@aheadboard.com`, Absender ist dieselbe Adresse, „Antworten“ geht an
+die anfragende Person. Es gibt bewusst keine automatische Bestätigungsmail,
+sonst ließen sich darüber Mails an fremde Adressen auslösen.
+
+Spam-Schutz: ein unsichtbares Köderfeld und höchstens 5 Anfragen je Anschluss
+und Stunde bzw. 100 je Tag. Der Zustand liegt in `anfrage-daten/` auf dem
+Server.
+
+**Nach dem Livegang einmal von Hand testen:** Anfrage absenden und prüfen, ob
+sie im Postfach ankommt (auch im Spam-Ordner). Die Live-Prüfung im Workflow
+sieht nur, dass die Seite lädt, nicht dass Mails zugestellt werden.
+
 ## Bei inhaltlichen Änderungen
 
 - `sitemap.xml`: `lastmod` mitpflegen.
@@ -91,7 +107,7 @@ Schlägt eine Prüfung fehl, wird der Job rot.
   muss die Datei nachziehen, sonst driftet sie auseinander. Sie trägt oben ein
   Datum, an dem sich das ablesen lässt.
 - Schriften: Herkunft, Lizenzlage und Bauanleitung stehen in `fonts/README.md`.
-  Die `@font-face`-Regeln liegen inline in allen fünf HTML-Dateien, eine
+  Die `@font-face`-Regeln liegen inline in allen fünf HTML-Dateien und in `anfrage.php`, eine
   Änderung muss überall nachgezogen werden.
 
 ## Reichweitenmessung

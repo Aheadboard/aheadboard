@@ -218,6 +218,11 @@ details .ans{padding:0 60px 30px 0;color:var(--slate);max-width:78ch}
 .contact{background:var(--navy);color:var(--ivory);overflow:hidden}
 .contact-grid{display:grid;grid-template-columns:7fr 5fr;gap:80px;align-items:end}
 .contact h2{max-width:16ch}
+/* Der Kontaktblock ist dunkel, traegt aber nicht die Klasse .dark: ohne diese
+   Regeln stuenden Ueberzeile und Einleitung in den Farben heller Abschnitte
+   auf Dunkelblau (Kontrast unter 3:1). */
+.contact .eyebrow{color:var(--brass)}
+.contact .lead{color:rgba(245,242,236,.78)}
 .contact-card{border:1px solid var(--line-dark);padding:36px}
 .contact-card dt{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--brass);margin-top:20px}
 .contact-card dt:first-child{margin-top:0}
@@ -593,7 +598,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ivory)}
       <p class="eyebrow rv">Kontakt</p>
       <h2 class="rv d1">Ein vertrauliches Gespräch ist der beste Anfang.</h2>
       <p class="lead rv d2">Ob Gesellschafter, Vorsitz eines Gremiums oder Executive Search: Schildern Sie mir kurz Ihr Anliegen. Ich melde mich persönlich und zeitnah.<br>André Sauer</p>
-      <div class="hero-cta rv d3"><a class="btn btn-brass" href="mailto:kontakt@aheadboard.com?subject=Vertrauliche%20Anfrage">E-Mail schreiben <span class="arr">→</span></a></div>
+      <div class="hero-cta rv d3"><a class="btn btn-brass" href="anfrage.php">Gespräch anfragen <span class="arr">→</span></a><a class="btn btn-ghost" href="mailto:kontakt@aheadboard.com?subject=Vertrauliche%20Anfrage">E-Mail schreiben</a></div>
     </div>
     <dl class="contact-card rv d2">
       <dt>Ansprechpartner</dt><dd>André Sauer</dd>

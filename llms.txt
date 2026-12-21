@@ -6,7 +6,7 @@ Claim: „Aus technischer Komplexität wird Entscheidungssicherheit.“
 
 Die Website ist eine einzelne Seite. Diese Datei gibt ihren Inhalt vollständig
 wieder, damit Sprachmodelle nicht aus dem HTML herauslesen müssen. Stand:
-12. Dezember 2026. Maßgeblich ist immer die Website selbst.
+22. Dezember 2026. Maßgeblich ist immer die Website selbst.
 
 ## Seiten
 
@@ -95,6 +95,7 @@ Grundsatz: In Unternehmen, in deren Gremium André Sauer tätig ist, übernimmt 
 
 ## Kontakt
 
+- [Gespräch anfragen](https://aheadboard.com/anfrage.php): Anfrageformular ohne Cookies und Drittanbieter ([English](https://aheadboard.com/anfrage.php?lang=en))
 - [Kontakt per E-Mail](mailto:kontakt@aheadboard.com): kontakt@aheadboard.com, André Sauer meldet sich persönlich
 - [LinkedIn](https://www.linkedin.com/in/andre-sauer-cio/): berufliches Profil
 - Für Executive Search: Executive Profile und One-Pager auf Anfrage

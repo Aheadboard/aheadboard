@@ -5,6 +5,10 @@
 # Deploy-Status der GitHub Action (liegt auf dem Server, nicht im Repo)
 .ftp-deploy-sync-state.json
 
+# Laufzeitdaten auf dem Server, gehoeren nie ins Repository
+mess-daten/
+anfrage-daten/
+
 # Editor
 .vscode/
 .idea/

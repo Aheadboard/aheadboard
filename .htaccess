@@ -37,6 +37,9 @@ RewriteRule ^\.ftp-deploy-sync-state\.json$ - [F,L]
 # Verzeichnis zusaetzlich eine eigene .htaccess ab; diese Zeile wirkt auch
 # dann, wenn das aus irgendeinem Grund nicht geklappt hat.
 RewriteRule ^mess-daten/ - [F,L]
+
+# Missbrauchsbremse des Anfrageformulars nicht ausliefern
+RewriteRule ^anfrage-daten/ - [F,L]
 </IfModule>
 
 <IfModule mod_headers.c>

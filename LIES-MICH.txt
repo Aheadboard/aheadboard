@@ -18,6 +18,7 @@ VERÖFFENTLICHUNG
 DATEIEN
 index.html            Startseite Deutsch
 en/index.html         Startseite Englisch
+anfrage.php           Anfrageformular DE/EN (braucht PHP, lokal nicht per Doppelklick testbar)
 impressum.html        Impressum (Platzhalter: Telefonnummer)
 datenschutz.html      Datenschutzerklärung (Platzhalter: Hoster, Speicherdauer, Mail-Anbieter, Datum)
 404.html              Fehlerseite

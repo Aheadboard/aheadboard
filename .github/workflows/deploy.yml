@@ -73,6 +73,8 @@ jobs:
           }
           check https://aheadboard.com/ 200
           check https://aheadboard.com/en/ 200
+          check https://aheadboard.com/anfrage.php 200
+          check 'https://aheadboard.com/anfrage.php?lang=en' 200
           check https://aheadboard.com/impressum.html 200
           check https://aheadboard.com/datenschutz.html 200
           check https://aheadboard.com/robots.txt 200
