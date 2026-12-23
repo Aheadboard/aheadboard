@@ -9,6 +9,9 @@
 mess-daten/
 anfrage-daten/
 
+# Pruefsumme des Auswertungs-Passworts, erzeugt erst der Deploy
+auswertung/zugang.php
+
 # Editor
 .vscode/
 .idea/

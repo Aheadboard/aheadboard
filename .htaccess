@@ -12,6 +12,12 @@ ErrorDocument 404 /404.html
 <IfModule mod_rewrite.c>
 RewriteEngine On
 
+# Anmeldedaten an PHP durchreichen (Passwortschutz von /auswertung/). Bewusst
+# hier und nicht in einer eigenen .htaccess im Unterordner: die wuerde die
+# folgenden Umleitungen fuer diesen Ordner ausser Kraft setzen.
+RewriteCond %{HTTP:Authorization} .
+RewriteRule ^ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
 # HTTP -> HTTPS
 # Plesk stellt nginx als Reverse Proxy vor Apache. Dabei ist %{HTTPS} innerhalb
 # von Apache oft "off", obwohl der Besucher per HTTPS verbunden ist. Ohne die

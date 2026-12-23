@@ -6,8 +6,11 @@
  * HTML-Formular, das auf diesem Server geprueft und per E-Mail zugestellt
  * wird. Die Anfrage selbst wird auf dem Webserver nicht gespeichert.
  *
+ * Fuer die Auswertung wird nur gezaehlt, dass das Formular geoeffnet, eine
+ * Anfrage gesendet oder der Versand fehlgeschlagen ist - ohne Eingaben.
+ *
  * Wer Felder, Spam-Schutz oder Speicherdauer aendert, muss Ziffer 6 der
- * Datenschutzerklaerung nachziehen.
+ * Datenschutzerklaerung nachziehen, bei der Zaehlung Ziffer 5.
  */
 
 declare(strict_types=1);
@@ -15,6 +18,7 @@ declare(strict_types=1);
 const EMPFAENGER    = 'kontakt@aheadboard.com';
 const ABSENDER      = 'kontakt@aheadboard.com'; // muss ein Postfach der eigenen Domain sein (SPF)
 const ABLAGE        = __DIR__ . '/anfrage-daten';
+const MESS_ABLAGE   = __DIR__ . '/mess-daten'; // dieselbe Ablage wie mess.php
 const JE_STUNDE     = 5;   // Anfragen je Anschluss und Stunde
 const JE_TAG_GESAMT = 100; // Anfragen insgesamt je Tag
 const FELDER        = ['name' => 100, 'email' => 200, 'firma' => 150, 'anliegen' => 3000, 'zeiten' => 200];
@@ -199,6 +203,46 @@ function zustellen(array $w, string $lang): bool
     return $ok;
 }
 
+/*
+ * Zaehlt ein Formular-Ereignis fuer /auswertung/. Geschrieben werden nur Tag,
+ * Ereignis und Sprachfassung; beim Oeffnen zusaetzlich dieselbe taeglich
+ * wechselnde Pruefsumme wie in mess.php, damit Neuladen keinen neuen Besucher
+ * ergibt. Eingaben aus dem Formular kommen hier nicht an. Ein Fehler beim
+ * Zaehlen darf das Formular nie stoeren.
+ */
+function zaehle(string $ereignis, string $lang): void
+{
+    if (($_SERVER['HTTP_DNT'] ?? '') === '1' || ($_SERVER['HTTP_SEC_GPC'] ?? '') === '1') {
+        return;
+    }
+    $kennung = (string) ($_SERVER['HTTP_USER_AGENT'] ?? '');
+    if ($kennung === '' || preg_match('~bot|crawl|spider|slurp|headless|monitor|preview|scrape|curl|wget|python|http-client~i', $kennung)) {
+        return;
+    }
+    if (!is_dir(MESS_ABLAGE)) {
+        @mkdir(MESS_ABLAGE, 0750, true);
+    }
+    if (!is_dir(MESS_ABLAGE) || !is_writable(MESS_ABLAGE)) {
+        return;
+    }
+    if (!is_file(MESS_ABLAGE . '/.htaccess')) {
+        @file_put_contents(MESS_ABLAGE . '/.htaccess', "Require all denied\n");
+    }
+    $tag  = (new DateTimeImmutable('now', new DateTimeZone('Europe/Berlin')))->format('Y-m-d');
+    $satz = ['tag' => $tag, 'formular' => $ereignis, 'sprache' => $lang];
+    if ($ereignis === 'geoeffnet') {
+        $datei  = MESS_ABLAGE . '/.schluessel-' . $tag;
+        $zufall = @file_get_contents($datei);
+        if (!is_string($zufall) || strlen($zufall) !== 64) {
+            $zufall = bin2hex(random_bytes(32));
+            @file_put_contents($datei, $zufall, LOCK_EX);
+            @chmod($datei, 0600);
+        }
+        $satz['geraet'] = substr(hash('sha256', $zufall . ($_SERVER['REMOTE_ADDR'] ?? '') . $kennung), 0, 16);
+    }
+    @file_put_contents(MESS_ABLAGE . '/' . $tag . '.ndjson', json_encode($satz) . "\n", FILE_APPEND | LOCK_EX);
+}
+
 $werte    = array_fill_keys(array_keys(FELDER), '');
 $fehler   = [];   // Feldname => Meldung
 $meldung  = '';   // Fehler ohne Feldbezug
@@ -206,6 +250,13 @@ $methode  = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $gesendet = $methode !== 'POST' && isset($_GET['gesendet']);
 
 bremse(false); // alte Eintraege der Missbrauchsbremse bei jedem Aufruf loeschen
+
+// Nur echte Seitenaufrufe im Browser zaehlen: kein Vorabladen, keine Skripte.
+if ($methode === 'GET' && !$gesendet
+    && ($_SERVER['HTTP_SEC_FETCH_MODE'] ?? '') === 'navigate'
+    && !isset($_SERVER['HTTP_SEC_PURPOSE'])) {
+    zaehle('geoeffnet', $lang);
+}
 
 if ($methode === 'POST') {
     foreach (FELDER as $feld => $max) {
@@ -231,9 +282,11 @@ if ($methode === 'POST') {
             http_response_code(429);
             $meldung = $T['f_limit'];
         } elseif (!zustellen($werte, $lang)) {
+            zaehle('fehlgeschlagen', $lang);
             http_response_code(500);
             $meldung = $T['f_versand'];
         } else {
+            zaehle('gesendet', $lang);
             // Weiterleitung, damit Neuladen nicht doppelt sendet.
             header('Location: anfrage.php?' . ($lang === 'en' ? 'lang=en&' : '') . 'gesendet=1', true, 303);
             exit;

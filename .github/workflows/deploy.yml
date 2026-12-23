@@ -32,6 +32,23 @@ jobs:
             echo "::notice title=Deployment übersprungen::FTP_SERVER, FTP_USERNAME oder FTP_PASSWORD fehlen. Schritte 5 und 6 in DEPLOY.md."
           fi
 
+      # Nur die Pruefsumme landet auf dem Server, das Passwort selbst nirgends.
+      # Ohne Secret wird keine Datei erzeugt und /auswertung/ bleibt gesperrt.
+      - name: Zugang zur Auswertung einrichten
+        if: steps.cfg.outputs.ready == 'true'
+        env:
+          AUSWERTUNG_PASSWORT: ${{ secrets.AUSWERTUNG_PASSWORT }}
+        run: |
+          if [ -z "$AUSWERTUNG_PASSWORT" ]; then
+            echo "::warning title=Auswertung gesperrt::Secret AUSWERTUNG_PASSWORT fehlt."
+            exit 0
+          fi
+          if [ "${#AUSWERTUNG_PASSWORT}" -lt 12 ]; then
+            echo "::error::AUSWERTUNG_PASSWORT braucht mindestens 12 Zeichen."
+            exit 1
+          fi
+          php -r 'file_put_contents("auswertung/zugang.php", "<?php return " . var_export(password_hash(getenv("AUSWERTUNG_PASSWORT"), PASSWORD_DEFAULT), true) . ";\n");'
+
       - name: Per FTPS hochladen
         if: steps.cfg.outputs.ready == 'true'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
@@ -80,6 +97,14 @@ jobs:
           check https://aheadboard.com/robots.txt 200
           check https://aheadboard.com/sitemap.xml 200
           check https://aheadboard.com/gibtesnicht 404
+
+          echo "--- Auswertung gesperrt? ---"
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 https://aheadboard.com/auswertung/ || echo 000)
+          case "$code" in
+            401) echo "ok   /auswertung/ verlangt ein Passwort" ;;
+            503) echo "WARN /auswertung/ gesperrt, noch kein Passwort hinterlegt" ;;
+            *) echo "FEHL /auswertung/ -> $code (erwartet 401)"; fail=1 ;;
+          esac
 
           echo "--- .htaccess aktiv? (Security-Header müssen gesetzt sein) ---"
           hdr=$(curl -sSI --max-time 20 https://aheadboard.com/ || true)

@@ -3,7 +3,7 @@
  * Auswertung der eigenen Reichweitenmessung.
  *
  * Diese Seite liest die Rohdaten aus ../mess-daten und zeigt sie an. Sie ist
- * ohne Passwort erreichbar, aber nirgends verlinkt. Von der Indexierung nehmen
+ * nur mit Passwort erreichbar und nirgends verlinkt. Von der Indexierung nehmen
  * sie der X-Robots-Tag-Header und das robots-Meta-Element aus. robots.txt
  * nennt den Pfad bewusst nicht: ein Disallow dort wuerde Crawler daran
  * hindern, das noindex ueberhaupt zu lesen, und die Adresse zudem verraten.
@@ -19,8 +19,41 @@ header('X-Robots-Tag: noindex, nofollow');
 header('Cache-Control: no-store');
 
 /* ------------------------------------------------------------------ *
+ * Zugang nur mit Passwort (HTTP Basic, ohne Cookie, Benutzername beliebig).
+ * Die Pruefsumme des Passworts liegt in zugang.php. Diese Datei erzeugt der
+ * Deploy aus dem GitHub-Secret AUSWERTUNG_PASSWORT, sie steht nicht im
+ * Repository. Fehlt sie, bleibt die Seite gesperrt.
+ * ------------------------------------------------------------------ */
+$pruefsumme = is_file(__DIR__ . '/zugang.php') ? require __DIR__ . '/zugang.php' : null;
+if (!is_string($pruefsumme) || $pruefsumme === '') {
+    http_response_code(503);
+    header('Content-Type: text/plain; charset=utf-8');
+    exit("Der Zugang ist noch nicht eingerichtet.\n");
+}
+if (!password_verify(passwort_aus_anfrage(), $pruefsumme)) {
+    http_response_code(401);
+    header('WWW-Authenticate: Basic realm="AheadBoard Auswertung", charset="UTF-8"');
+    header('Content-Type: text/plain; charset=utf-8');
+    exit("Bitte mit Passwort anmelden.\n");
+}
+
+/* Je nach PHP-Anbindung kommt das Passwort fertig oder nur als Kopfzeile an. */
+function passwort_aus_anfrage(): string
+{
+    if (isset($_SERVER['PHP_AUTH_PW'])) {
+        return (string) $_SERVER['PHP_AUTH_PW'];
+    }
+    $kopf = (string) ($_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '');
+    $paar = stripos($kopf, 'Basic ') === 0 ? base64_decode(substr($kopf, 6), true) : false;
+    if ($paar === false || strpos($paar, ':') === false) {
+        return '';
+    }
+    return (string) substr($paar, strpos($paar, ':') + 1);
+}
+
+/* ------------------------------------------------------------------ *
  * Einstellungen.
- * Die Seite ist oeffentlich erreichbar. Deshalb erscheint ein Eintrag in
+ * Trotz Passwort bleibt die Schwelle: Ein Eintrag erscheint in
  * den Tabellen nur, wenn ihn mindestens MINDEST verschiedene Besucher
  * erzeugt haben; seltenere landen gesammelt in einer Sammelzeile. So laesst
  * sich kein einzelner Besuch einer Quelle zuordnen, und wer Fantasiewerte an
@@ -28,6 +61,7 @@ header('Cache-Control: no-store');
  * stehen. Seiten werden nur aus einer festen Liste angezeigt.
  * ------------------------------------------------------------------ */
 const MINDEST      = 3;
+const FORMULAR_SEIT = '2026-12-23';   // seit diesem Tag zaehlt anfrage.php mit
 const MAX_ZEILEN   = 200000;   // Obergrenze je Berechnung, schuetzt Speicher und Rechenzeit
 const ZWISCHENZEIT = 300;      // Sekunden, die ein berechnetes Ergebnis wiederverwendet wird
 const SEITEN       = [
@@ -55,7 +89,7 @@ $daten  = null;
 if (is_file($ablage) && time() - (int) @filemtime($ablage) < ZWISCHENZEIT) {
     $daten = json_decode((string) @file_get_contents($ablage), true);
 }
-if (!is_array($daten) || ($daten['ab'] ?? '') !== $ab) {
+if (!is_array($daten) || ($daten['ab'] ?? '') !== $ab || !isset($daten['formular'])) {
     $daten = berechne($ab);
     if (is_dir(ABLAGE) && is_writable(ABLAGE)) {
         $temp = $ablage . '.' . bin2hex(random_bytes(4));
@@ -76,6 +110,8 @@ function berechne(string $ab): array
 {
     $aufrufe = [];
     $zeilen  = 0;
+    $formular = ['geoeffnet' => 0, 'gesendet' => 0, 'fehlgeschlagen' => 0];
+    $oeffner  = [];
     $dateien = (array) @glob(ABLAGE . '/*.ndjson');
     rsort($dateien);   // neueste zuerst, falls MAX_ZEILEN greift
     foreach ($dateien as $datei) {
@@ -89,6 +125,14 @@ function berechne(string $ab): array
         while ($zeilen < MAX_ZEILEN && ($zeile = fgets($strom, 2048)) !== false) {
             $zeilen++;
             $s = json_decode($zeile, true);
+            // Ereignisse aus dem Anfrageformular (anfrage.php)
+            if (is_array($s) && is_string($s['formular'] ?? null) && isset($formular[$s['formular']])) {
+                $formular[$s['formular']]++;
+                if (isset($s['geraet'])) {
+                    $oeffner[(string) $s['geraet']] = true;
+                }
+                continue;
+            }
             if (!is_array($s) || !isset($s['aufruf'])) {
                 continue;
             }
@@ -144,6 +188,7 @@ function berechne(string $ab): array
         'median'   => median($dauern),
         'kontakt'  => $kontakt,
         'mail'     => $mail,
+        'formular' => $formular + ['besucher' => count($oeffner)],
         'verlauf'  => $verlauf,
         'quellen'  => verdichte($quellen, 'übrige Quellen, je unter ' . MINDEST . ' Besucher'),
         'sprachen' => verdichte($sprachen, 'übrige Sprachen, je unter ' . MINDEST . ' Besucher'),
@@ -201,6 +246,7 @@ function h(string $t): string
 }
 
 $gesamt = (int) $daten['gesamt'];
+$formular = $daten['formular'];
 $spitze = max(1, ...array_map(static fn($t) => (int) $t['aufrufe'], array_values($daten['verlauf'] ?: [['aufrufe' => 1]])));
 ?>
 <!doctype html>
@@ -246,7 +292,7 @@ td.z,th.z{text-align:right;padding-right:0}
 &nbsp;·&nbsp; ab <?= h($ab) ?>
 </p>
 
-<?php if ($gesamt === 0): ?>
+<?php if ($gesamt === 0 && array_sum($formular) === 0): ?>
 <p class="leer">Für diesen Zeitraum liegen noch keine Daten vor.</p>
 <?php else: ?>
 
@@ -259,6 +305,20 @@ td.z,th.z{text-align:right;padding-right:0}
 </div>
 <p class="hinweis">Besucher werden je Tag gezählt. Wer an zwei Tagen kommt, zählt zweimal –
 die Messung legt bewusst nichts auf dem Gerät ab, mit dem sich das unterscheiden ließe.</p>
+
+<h2>Anfrageformular</h2>
+<div class="karten">
+  <div class="karte"><b><?= (int) $formular['besucher'] ?></b><span>Besucher am Formular</span></div>
+  <div class="karte"><b><?= (int) $formular['geoeffnet'] ?></b><span>Formular geöffnet</span></div>
+  <div class="karte"><b><?= (int) $formular['gesendet'] ?></b><span>Anfragen gesendet</span></div>
+<?php if ((int) $formular['fehlgeschlagen'] > 0): ?>
+  <div class="karte"><b><?= (int) $formular['fehlgeschlagen'] ?></b><span>Versand fehlgeschlagen</span></div>
+<?php endif; ?>
+</div>
+<p class="hinweis">Gezählt wird nur das Ereignis, nicht der Inhalt. Deutsche und englische Fassung
+zusammen. Wer „Do Not Track“ oder „Global Privacy Control“ sendet, fehlt hier – maßgeblich für
+Anfragen ist das Postfach.<?php if ($ab < FORMULAR_SEIT): ?> Das Formular wird erst seit dem
+<?= h(date('d.m.Y', (int) strtotime(FORMULAR_SEIT))) ?> mitgezählt.<?php endif; ?></p>
 
 <h2>Verlauf</h2>
 <table>

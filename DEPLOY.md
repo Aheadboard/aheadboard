@@ -120,25 +120,36 @@ Merkmale „Kontaktabschnitt gesehen" und „Mail-Adresse angeklickt". Statt der
 IP-Adresse wird eine Prüfsumme mit täglich wechselndem Zufallswert abgelegt.
 Rohdaten werden nach 180 Tagen gelöscht, der Zufallswert nach zwei Tagen.
 
-Die Auswertung unter `/auswertung/` ist ohne Passwort erreichbar, aber
+Die Auswertung unter `/auswertung/` ist nur mit Passwort erreichbar und
 nirgends verlinkt. Aus dem Suchindex halten sie der Header
 `X-Robots-Tag: noindex` und das robots-Meta-Element. In `robots.txt` steht sie
 absichtlich **nicht**: Ein `Disallow` würde Crawler daran hindern, das
 `noindex` zu lesen, sodass die Adresse ohne Inhalt doch im Index landen
 könnte, und es würde den Pfad jedem verraten, der `robots.txt` öffnet.
 
-Weil die Seite öffentlich ist, zeigt sie nur Summen. Quellen, Sprachen und
+Die Seite zeigt auch hinter dem Passwort nur Summen. Quellen, Sprachen und
 Seiten erscheinen einzeln erst ab drei verschiedenen Besuchern, alles darunter
 gesammelt in einer Zeile. Seiten werden nur aus einer festen Liste benannt,
 damit erfundene Adressen, die jemand an `mess.php` schickt, nicht auf der
 Seite stehen. Das Ergebnis wird je Zeitraum fünf Minuten zwischengespeichert
 (`mess-daten/.auswertung-*.json`), damit häufige Aufrufe nicht jedes Mal alle
 Rohdaten einlesen. Wer gezielt aus vielen Anschlüssen Fantasie-Quellen meldet,
-kann sie trotzdem in die Liste bringen. Ganz verhindern lässt sich das nur mit
-einem Passwort.
+kann sie trotzdem in die Liste bringen.
+
+**Passwort setzen oder ändern:** GitHub → *Settings* → *Secrets and variables*
+→ *Actions* → Secret `AUSWERTUNG_PASSWORT` (mindestens 12 Zeichen, am besten
+aus dem Passwortmanager), danach *Actions* → *Deploy to netcup* →
+**Run workflow**. Beim Anmelden ist der Benutzername beliebig. Der Deploy legt
+nur eine Prüfsumme als `auswertung/zugang.php` auf den Server; ohne Secret
+bleibt die Seite gesperrt. Es gibt keine Sperre nach Fehlversuchen, deshalb ein
+langes, zufälliges Passwort wählen.
+
+Das Anfrageformular läuft ohne JavaScript, deshalb zählt `anfrage.php` selbst:
+„geöffnet“, „gesendet“ und „fehlgeschlagen“, in dieselben Tagesdateien, ohne
+Formularinhalte. Die Auswertung zeigt dafür Gesamtzahlen, auch unter drei.
 
 Besucher mit „Do Not Track" oder „Global Privacy Control" werden nicht
-gezählt, ebenso wenig Aufrufe ohne JavaScript. Die Zahlen sind deshalb eine
+gezählt, ebenso wenig Seitenaufrufe ohne JavaScript (das Formular ausgenommen). Die Zahlen sind deshalb eine
 Untergrenze, kein Vollbild.
 
 ## Offen
