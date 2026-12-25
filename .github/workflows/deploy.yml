@@ -96,6 +96,7 @@ jobs:
           check https://aheadboard.com/datenschutz.html 200
           check https://aheadboard.com/robots.txt 200
           check https://aheadboard.com/sitemap.xml 200
+          check https://aheadboard.com/AheadBoard-OnePager-Andre-Sauer.pdf 200
           check https://aheadboard.com/gibtesnicht 404
 
           echo "--- Auswertung gesperrt? ---"

@@ -39,6 +39,9 @@ RewriteRule ^(.*/)?index\.html$ https://aheadboard.com/$1 [R=301,L]
 # Deploy-Statusdatei der GitHub Action nicht ausliefern
 RewriteRule ^\.ftp-deploy-sync-state\.json$ - [F,L]
 
+# One-Pager ueber PHP ausliefern, damit Downloads gezaehlt werden
+RewriteRule ^AheadBoard-OnePager-Andre-Sauer\.pdf$ onepager.php [L]
+
 # Rohdaten der Reichweitenmessung nicht ausliefern. mess.php legt im
 # Verzeichnis zusaetzlich eine eigene .htaccess ab; diese Zeile wirkt auch
 # dann, wenn das aus irgendeinem Grund nicht geklappt hat.

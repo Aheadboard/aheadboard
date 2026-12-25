@@ -62,6 +62,7 @@ function passwort_aus_anfrage(): string
  * ------------------------------------------------------------------ */
 const MINDEST      = 3;
 const FORMULAR_SEIT = '2026-12-23';   // seit diesem Tag zaehlt anfrage.php mit
+const DOWNLOAD_SEIT = '2026-12-25';   // seit diesem Tag zaehlt onepager.php
 const MAX_ZEILEN   = 200000;   // Obergrenze je Berechnung, schuetzt Speicher und Rechenzeit
 const ZWISCHENZEIT = 300;      // Sekunden, die ein berechnetes Ergebnis wiederverwendet wird
 const SEITEN       = [
@@ -89,7 +90,7 @@ $daten  = null;
 if (is_file($ablage) && time() - (int) @filemtime($ablage) < ZWISCHENZEIT) {
     $daten = json_decode((string) @file_get_contents($ablage), true);
 }
-if (!is_array($daten) || ($daten['ab'] ?? '') !== $ab || !isset($daten['formular'])) {
+if (!is_array($daten) || ($daten['ab'] ?? '') !== $ab || !isset($daten['formular'], $daten['download'])) {
     $daten = berechne($ab);
     if (is_dir(ABLAGE) && is_writable(ABLAGE)) {
         $temp = $ablage . '.' . bin2hex(random_bytes(4));
@@ -112,6 +113,8 @@ function berechne(string $ab): array
     $zeilen  = 0;
     $formular = ['geoeffnet' => 0, 'gesendet' => 0, 'fehlgeschlagen' => 0];
     $oeffner  = [];
+    $downloads = 0;
+    $lader    = [];
     $dateien = (array) @glob(ABLAGE . '/*.ndjson');
     rsort($dateien);   // neueste zuerst, falls MAX_ZEILEN greift
     foreach ($dateien as $datei) {
@@ -131,6 +134,12 @@ function berechne(string $ab): array
                 if (isset($s['geraet'])) {
                     $oeffner[(string) $s['geraet']] = true;
                 }
+                continue;
+            }
+            // Abrufe des One-Pagers (onepager.php)
+            if (is_array($s) && ($s['download'] ?? '') === 'onepager') {
+                $downloads++;
+                $lader[(string) ($s['geraet'] ?? '')] = true;
                 continue;
             }
             if (!is_array($s) || !isset($s['aufruf'])) {
@@ -189,6 +198,7 @@ function berechne(string $ab): array
         'kontakt'  => $kontakt,
         'mail'     => $mail,
         'formular' => $formular + ['besucher' => count($oeffner)],
+        'download' => ['abrufe' => $downloads, 'besucher' => count($lader)],
         'verlauf'  => $verlauf,
         'quellen'  => verdichte($quellen, 'übrige Quellen, je unter ' . MINDEST . ' Besucher'),
         'sprachen' => verdichte($sprachen, 'übrige Sprachen, je unter ' . MINDEST . ' Besucher'),
@@ -247,6 +257,7 @@ function h(string $t): string
 
 $gesamt = (int) $daten['gesamt'];
 $formular = $daten['formular'];
+$download = $daten['download'];
 $spitze = max(1, ...array_map(static fn($t) => (int) $t['aufrufe'], array_values($daten['verlauf'] ?: [['aufrufe' => 1]])));
 ?>
 <!doctype html>
@@ -292,7 +303,7 @@ td.z,th.z{text-align:right;padding-right:0}
 &nbsp;·&nbsp; ab <?= h($ab) ?>
 </p>
 
-<?php if ($gesamt === 0 && array_sum($formular) === 0): ?>
+<?php if ($gesamt === 0 && array_sum($formular) === 0 && (int) $download['abrufe'] === 0): ?>
 <p class="leer">Für diesen Zeitraum liegen noch keine Daten vor.</p>
 <?php else: ?>
 
@@ -305,6 +316,16 @@ td.z,th.z{text-align:right;padding-right:0}
 </div>
 <p class="hinweis">Besucher werden je Tag gezählt. Wer an zwei Tagen kommt, zählt zweimal –
 die Messung legt bewusst nichts auf dem Gerät ab, mit dem sich das unterscheiden ließe.</p>
+
+<h2>One-Pager</h2>
+<div class="karten">
+  <div class="karte"><b><?= (int) $download['abrufe'] ?></b><span>Downloads</span></div>
+  <div class="karte"><b><?= (int) $download['besucher'] ?></b><span>Besucher mit Download</span></div>
+</div>
+<p class="hinweis">Gezählt wird jeder Abruf des PDF, auch über einen weitergeleiteten Direktlink und
+auch eigene Test-Abrufe. Besucher werden je Tag gezählt. Wer „Do Not Track“ oder „Global Privacy
+Control“ sendet, fehlt.<?php if ($ab < DOWNLOAD_SEIT): ?> Gezählt wird erst seit dem
+<?= h(date('d.m.Y', (int) strtotime(DOWNLOAD_SEIT))) ?>.<?php endif; ?></p>
 
 <h2>Anfrageformular</h2>
 <div class="karten">
